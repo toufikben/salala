@@ -701,6 +701,12 @@ class _HelpTiles extends ConsumerWidget {
           },
         ),
         const _RateTile(),
+        ListTile(
+          leading: const Icon(Icons.share_outlined),
+          title: Text(l10n.settingsShare),
+          subtitle: Text(l10n.settingsShareBody),
+          onTap: () => context.push(AppPaths.share),
+        ),
       ],
     );
   }

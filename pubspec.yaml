@@ -1,7 +1,7 @@
 name: companion
 description: "Companion - an offline-first health and lineage record for small-scale dog and cat breeders, with a transferable PDF pack for puppy buyers."
 publish_to: 'none'
-version: 1.0.2+7
+version: 1.0.3+8
 
 environment:
   sdk: ^3.13.4
@@ -67,6 +67,11 @@ dependencies:
   # and the row falls back to the store listing.
   in_app_review: ^2.0.12
   in_app_purchase: ^3.2.3
+
+  # The QR code on the share page. Pure Dart — it draws a matrix, not an image
+  # file, so the page paints it with `CustomPainter` and nothing touches the
+  # camera or the gallery. Declared directly because the page imports it.
+  qr: ^3.0.2
 
   # Buyer pack (Stage 2). `pdf` writes the record a breeder hands to a buyer: a
   # fixed-layout document that survives a phone change, an app the buyer does

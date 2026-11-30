@@ -1225,6 +1225,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLicenses => 'رخص البرمجيات المفتوحة';
 
   @override
+  String get settingsShare => 'شارك رفيق';
+
+  @override
+  String get settingsShareBody => 'رابط التطبيق ورمز الاستجابة السريعة';
+
+  @override
+  String get shareTitle => 'مشاركة رفيق';
+
+  @override
+  String get shareLinkLabel => 'رابط التطبيق في المتجر';
+
+  @override
+  String get shareCopy => 'نسخ الرابط';
+
+  @override
+  String get shareCopied => 'تم نسخ الرابط.';
+
+  @override
+  String get shareCopyFailed => 'لم يتمكن هذا الهاتف من نسخ الرابط.';
+
+  @override
+  String get shareQrLabel => 'رمز الاستجابة السريعة';
+
+  @override
+  String get shareQrBody => 'وجّه كاميرا هاتف آخر نحو هذا الرمز.';
+
+  @override
   String get rateUnavailable => 'هذا الهاتف لا يستطيع عرض بطاقة التقييم الآن.';
 
   @override

@@ -2252,6 +2252,60 @@ abstract class AppLocalizations {
   /// **'Open-source licences'**
   String get settingsLicenses;
 
+  /// No description provided for @settingsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Companion'**
+  String get settingsShare;
+
+  /// No description provided for @settingsShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A link and a QR code for the app'**
+  String get settingsShareBody;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Companion'**
+  String get shareTitle;
+
+  /// No description provided for @shareLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Store link'**
+  String get shareLinkLabel;
+
+  /// No description provided for @shareCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get shareCopy;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied.'**
+  String get shareCopied;
+
+  /// No description provided for @shareCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone would not copy the link.'**
+  String get shareCopyFailed;
+
+  /// No description provided for @shareQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get shareQrLabel;
+
+  /// No description provided for @shareQrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Point another phone\'s camera at this code.'**
+  String get shareQrBody;
+
   /// No description provided for @rateUnavailable.
   ///
   /// In en, this message translates to:

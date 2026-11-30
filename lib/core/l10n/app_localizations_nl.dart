@@ -1233,6 +1233,34 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsLicenses => 'Open-sourcelicenties';
 
   @override
+  String get settingsShare => 'Companion delen';
+
+  @override
+  String get settingsShareBody => 'Een link en een QR-code voor de app';
+
+  @override
+  String get shareTitle => 'Companion delen';
+
+  @override
+  String get shareLinkLabel => 'Link naar de winkel';
+
+  @override
+  String get shareCopy => 'Link kopiëren';
+
+  @override
+  String get shareCopied => 'Link gekopieerd.';
+
+  @override
+  String get shareCopyFailed => 'Deze telefoon kon de link niet kopiëren.';
+
+  @override
+  String get shareQrLabel => 'QR-code';
+
+  @override
+  String get shareQrBody =>
+      'Richt de camera van een andere telefoon op deze code.';
+
+  @override
   String get rateUnavailable =>
       'Deze telefoon kan de beoordelingskaart nu niet tonen.';
 

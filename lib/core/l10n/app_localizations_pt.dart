@@ -1230,6 +1230,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsLicenses => 'Licenças de código aberto';
 
   @override
+  String get settingsShare => 'Partilhar Companion';
+
+  @override
+  String get settingsShareBody => 'Uma ligação e um código QR para a aplicação';
+
+  @override
+  String get shareTitle => 'Partilhar Companion';
+
+  @override
+  String get shareLinkLabel => 'Ligação da loja';
+
+  @override
+  String get shareCopy => 'Copiar ligação';
+
+  @override
+  String get shareCopied => 'Ligação copiada.';
+
+  @override
+  String get shareCopyFailed =>
+      'Este telemóvel não conseguiu copiar a ligação.';
+
+  @override
+  String get shareQrLabel => 'Código QR';
+
+  @override
+  String get shareQrBody =>
+      'Aponte a câmara de outro telemóvel para este código.';
+
+  @override
   String get rateUnavailable =>
       'Este telefone não consegue mostrar o cartão de avaliação agora.';
 

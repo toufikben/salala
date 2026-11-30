@@ -1237,6 +1237,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsLicenses => 'Licenze open source';
 
   @override
+  String get settingsShare => 'Condividi Companion';
+
+  @override
+  String get settingsShareBody => 'Un link e un codice QR per l\'app';
+
+  @override
+  String get shareTitle => 'Condividi Companion';
+
+  @override
+  String get shareLinkLabel => 'Link allo store';
+
+  @override
+  String get shareCopy => 'Copia link';
+
+  @override
+  String get shareCopied => 'Link copiato.';
+
+  @override
+  String get shareCopyFailed =>
+      'Questo telefono non ha potuto copiare il link.';
+
+  @override
+  String get shareQrLabel => 'Codice QR';
+
+  @override
+  String get shareQrBody =>
+      'Inquadra questo codice con la fotocamera di un altro telefono.';
+
+  @override
   String get rateUnavailable =>
       'Questo telefono non può mostrare ora la scheda di valutazione.';
 

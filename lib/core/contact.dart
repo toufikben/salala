@@ -26,6 +26,15 @@ class AppContact {
   /// installed copy's data.
   static const String androidPackage = 'com.toufikben.ledger';
 
+  /// The public listing, built from [androidPackage] rather than typed twice.
+  ///
+  /// A breeder shares this with another breeder, so it must resolve on a phone
+  /// that has never heard of the Play Console — hence the plain HTTPS URL, not a
+  /// `market://` scheme that only Android understands. The QR code on the share
+  /// page encodes this exact string, which is why the test compares the two.
+  static String get playStoreUrl =>
+      'https://play.google.com/store/apps/details?id=$androidPackage';
+
   /// The iTunes numeric id is empty because iOS is deferred; `openStoreListing`
   /// reads it only on Apple's platforms, and a blank value there is the plugin's
   /// own "no listing configured" rather than a wrong link.

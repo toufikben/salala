@@ -16,6 +16,7 @@ import '../../presentation/screens/litter_list_screen.dart';
 import '../../presentation/screens/lock_screen.dart';
 import '../../presentation/screens/onboarding_screen.dart';
 import '../../presentation/screens/privacy_screen.dart';
+import '../../presentation/screens/share_screen.dart';
 import '../../presentation/screens/settings_screen.dart';
 import '../../presentation/screens/terms_screen.dart';
 import '../../presentation/screens/upgrade_screen.dart';
@@ -40,6 +41,7 @@ class AppPaths {
   static const String terms = '/settings/terms';
   static const String help = '/settings/help';
   static const String whatsNew = '/settings/whats-new';
+  static const String share = '/settings/share';
   static const String stats = '/settings/stats';
   static const String upgrade = '/settings/pro';
 
@@ -254,6 +256,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'whats-new',
             builder: (context, state) => const WhatsNewScreen(),
+          ),
+          GoRoute(
+            path: 'share',
+            builder: (context, state) => const ShareScreen(),
           ),
           GoRoute(
             path: 'stats',

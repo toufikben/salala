@@ -1232,6 +1232,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLicenses => 'Licences libres';
 
   @override
+  String get settingsShare => 'Partager Companion';
+
+  @override
+  String get settingsShareBody => 'Un lien et un code QR pour l\'application';
+
+  @override
+  String get shareTitle => 'Partager Companion';
+
+  @override
+  String get shareLinkLabel => 'Lien vers la boutique';
+
+  @override
+  String get shareCopy => 'Copier le lien';
+
+  @override
+  String get shareCopied => 'Lien copié.';
+
+  @override
+  String get shareCopyFailed => 'Ce téléphone n\'a pas pu copier le lien.';
+
+  @override
+  String get shareQrLabel => 'Code QR';
+
+  @override
+  String get shareQrBody =>
+      'Visez ce code avec l\'appareil photo d\'un autre téléphone.';
+
+  @override
   String get rateUnavailable =>
       'Ce téléphone ne peut pas afficher la fiche d\'avis pour l\'instant.';
 
