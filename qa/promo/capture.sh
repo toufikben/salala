@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Promo capture: drive the real app on the CI emulator and photograph each
+# function the promo clips narrate. Runs ONLY on the GitHub runner (the
+# workflow uploads the result to the promo-latest release); a developer
+# machine never renders anything.
+#
+# Every tap coordinate comes from the live uiautomator dump (find_text.py) —
+# coordinates typed from a screenshot would drift with every layout change
+# and film the wrong thing confidently.
+
+set +e
+mkdir -p promo-shots
+
+adb wait-for-device
+for _ in $(seq 1 60); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+
+dump() {
+  adb shell uiautomator dump /sdcard/promo-ui.xml >/dev/null 2>&1
+  adb pull /sdcard/promo-ui.xml promo-shots/ui.xml >/dev/null 2>&1
+}
+
+tap_text() {
+  local target="$1"
+  for _ in 1 2; do
+    dump
+    local xy
+    xy=$(python3 qa/promo/find_text.py promo-shots/ui.xml "$target" 2>/dev/null || true)
+    if [ -n "$xy" ]; then
+      echo "tap [$target] at $xy"
+      # shellcheck disable=SC2086
+      adb shell input tap $xy
+      sleep 2
+      return 0
+    fi
+    sleep 1
+  done
+  echo "NOT FOUND: $target"
+  return 1
+}
+
+swipe_up() {
+  adb shell input swipe 540 1800 540 700 300
+  sleep 1
+}
+
+tap_text_scrolling() {
+  local target="$1"
+  for _ in 1 2 3 4 5 6; do
+    tap_text "$target" && return 0
+    swipe_up
+  done
+  return 1
+}
+
+shot() {
+  adb exec-out screencap -p > "promo-shots/$1.png"
+  echo "shot $1 ($(stat -c%s "promo-shots/$1.png" 2>/dev/null || echo '?') bytes)"
+  sleep 1
+}
+
+back() {
+  adb shell input keyevent 4
+  sleep 2
+}
+
+adb shell pm clear com.toufikben.ledger
+adb shell am start -n com.toufikben.ledger/.MainActivity
+sleep 4
+
+shot 01_onboarding
+tap_text "Skip"
+
+# The animal form, filled the way a breeder fills it.
+tap_text_scrolling "Add animal"
+shot 02_animal_form
+tap_text "Name" && adb shell input text Pup
+tap_text "Species" && adb shell input text dog
+adb shell input keyevent 111
+sleep 1
+tap_text_scrolling "Save"
+sleep 2
+shot 03_animal_created
+
+# The ledger page, then its scroll.
+tap_text_scrolling "Pup"
+shot 04_detail
+swipe_up
+shot 05_detail_scroll
+back
+
+# The calendar, from the herd's own toolbar.
+tap_text "Calendar" && shot 06_calendar
+back
+
+# The other three destinations.
+tap_text "Litters" && shot 07_litters
+tap_text "Buyers" && shot 08_buyers
+tap_text "Settings" && shot 09_settings
+
+# Share: QR + store link.
+tap_text_scrolling "Share Companion"
+shot 10_share_qr
+back
+
+# About, for the closing card.
+adb shell input swipe 540 700 540 1800 300
+sleep 1
+tap_text_scrolling "About"
+shot 11_about
+
+adb shell am force-stop com.toufikben.ledger
+echo "capture done:"
+ls -la promo-shots/
