@@ -141,7 +141,7 @@ jobs:
           script: |
             mkdir -p qa-artifacts/screenshots
             flutter devices
-            flutter test integration_test/exhaustive_qa_test.dart -d emulator-5554 --dart-define=use_arabic=true -r expanded > qa-artifacts/emulator-test.log 2>&1; echo $? > qa-artifacts/emulator-exit.txt; tail -n 120 qa-artifacts/emulator-test.log
+            flutter test integration_test/exhaustive_qa_test.dart -d emulator-5554 --dart-define=use_arabic=true --timeout 5m -r expanded > qa-artifacts/emulator-test.log 2>&1; echo $? > qa-artifacts/emulator-exit.txt; tail -n 120 qa-artifacts/emulator-test.log
             adb shell ls -R /sdcard/Android/data/com.toufikben.ledger > qa-artifacts/device-files.txt 2>&1 || true
             adb shell tar -czf - /sdcard/Android/data/com.toufikben.ledger/files > qa-artifacts/app-files.tgz 2>/dev/null || true
             adb shell find /sdcard/Android/data -type f -name "*.png" > qa-artifacts/device-pngs.txt 2>&1 || true

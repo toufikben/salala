@@ -205,16 +205,14 @@ Animal _animal(String id, String name, Sex sex) => Animal(
 final IntegrationTestWidgetsFlutterBinding _binding =
     IntegrationTestWidgetsFlutterBinding.instance;
 
-bool _surfaceReady = false;
-
 Future<void> _shot(String name) async {
   try {
-    // Flutter 3.47 refuses screenshots until the surface is converted to an
-    // image once (run 48268556991: every shot failed without this).
-    if (!_surfaceReady) {
-      await _binding.convertFlutterSurfaceToImage();
-      _surfaceReady = true;
-    }
+    // No convertFlutterSurfaceToImage() here: calling it mid-test deadlocked
+    // the binding on the CI emulator twice (runs 48271702737, 48290536856 —
+    // both cancelled at the job timeout with the log frozen right after the
+    // APK installed), while without it the shot fails fast and is caught.
+    // Per-screen screenshots stay NOT VERIFIED until that is solved properly;
+    // the workflow's final-screen.png + final-ui.xml are the captured state.
     final bytes = await _binding.takeScreenshot(name);
     debugPrint('QA_SCREENSHOT $name bytes=${bytes.length}');
   } catch (error) {
