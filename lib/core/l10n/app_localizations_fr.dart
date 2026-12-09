@@ -293,6 +293,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez le code actuel, puis choisissez-en un nouveau.';
 
   @override
+  String get buyersSearchHint => 'Rechercher par nom, téléphone ou e-mail';
+
+  @override
+  String get littersSearchHint => 'Rechercher par portée, mère ou père';
+
+  @override
+  String get listNoMatches => 'Rien ne correspond à cette recherche.';
+
+  @override
   String get herdFilterAll => 'Tous';
 
   @override

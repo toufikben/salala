@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../core/utils/herd_search.dart';
 import '../../data/models/animal.dart';
 import '../../data/models/buyer.dart';
 import '../../data/models/placement.dart';
@@ -22,22 +23,81 @@ import '../widgets/companion_nav_bar.dart';
 /// Deleting a person from here keeps the handover, exactly as the dialog that
 /// confirms it says: the sale is the breeder's record, the name belonged to the
 /// buyer.
-class BuyerListScreen extends ConsumerWidget {
+class BuyerListScreen extends ConsumerStatefulWidget {
   const BuyerListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BuyerListScreen> createState() => _BuyerListScreenState();
+}
+
+class _BuyerListScreenState extends ConsumerState<BuyerListScreen> {
+  String _query = '';
+  final TextEditingController _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// The contacts the search keeps: name, phone and email are the three ways a
+  /// breeder remembers a person, folded the herd search's way so an Arabic
+  /// keyboard's alef still finds the name as stored.
+  List<Buyer> _filtered(List<Buyer> list) {
+    final needle = normalizeForSearch(_query);
+    if (needle.isEmpty) return list;
+    return list.where((buyer) {
+      final fields = <String>[
+        buyer.name,
+        buyer.phone ?? '',
+        buyer.email ?? '',
+        buyer.countryCode ?? '',
+      ];
+      return fields.any((f) => normalizeForSearch(f).contains(needle));
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final buyers = ref.watch(buyersProvider);
     final animals = ref.watch(animalsProvider).value ?? const <Animal>[];
     final placements =
         ref.watch(placementsProvider).value ?? const <Placement>[];
+    final filtering = normalizeForSearch(_query).isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navBuyers)),
+      appBar: AppBar(
+        title: Text(l10n.navBuyers),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.done,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: l10n.buyersSearchHint,
+                isDense: true,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: filtering
+                    ? IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
       bottomNavigationBar: const CompanionNavBar(index: 2),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _edit(context, null),
+        onPressed: () => _edit(null),
         icon: const Icon(Icons.person_add_alt),
         label: Text(l10n.buyerAdd),
       ),
@@ -49,19 +109,29 @@ class BuyerListScreen extends ConsumerWidget {
             child: Text(l10n.actionRetry),
           ),
         ),
-        data: (list) => list.isEmpty
-            ? _EmptyBody(onAdd: () => _edit(context, null))
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
-                itemCount: list.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 4),
-                itemBuilder: (context, index) => _BuyerCard(
-                  buyer: list[index],
-                  animals: animals,
-                  placements: placements,
-                  onTap: () => _edit(context, list[index]),
-                ),
+        data: (list) {
+          if (list.isEmpty) return _EmptyBody(onAdd: () => _edit(null));
+          final filtered = _filtered(list);
+          if (filtered.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(l10n.listNoMatches, textAlign: TextAlign.center),
               ),
+            );
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
+            itemCount: filtered.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 4),
+            itemBuilder: (context, index) => _BuyerCard(
+              buyer: filtered[index],
+              animals: animals,
+              placements: placements,
+              onTap: () => _edit(filtered[index]),
+            ),
+          );
+        },
       ),
     );
   }
@@ -69,7 +139,7 @@ class BuyerListScreen extends ConsumerWidget {
   /// The dialog writes the row itself and invalidates both lists that read it —
   /// the contact list on screen, and the herd search, which matches on the
   /// buyer's name and would otherwise keep a name that was just corrected.
-  Future<void> _edit(BuildContext context, Buyer? existing) async {
+  Future<void> _edit(Buyer? existing) async {
     await showBuyerDialog(context, existing: existing);
   }
 }

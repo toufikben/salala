@@ -293,6 +293,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci il PIN attuale, poi scegline uno nuovo.';
 
   @override
+  String get buyersSearchHint => 'Cerca per nome, telefono o e-mail';
+
+  @override
+  String get littersSearchHint => 'Cerca per cucciolata, madre o padre';
+
+  @override
+  String get listNoMatches => 'Nulla corrisponde a questa ricerca.';
+
+  @override
   String get herdFilterAll => 'Tutti';
 
   @override

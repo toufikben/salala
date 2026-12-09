@@ -292,6 +292,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voer de huidige pincode in en kies daarna een nieuwe.';
 
   @override
+  String get buyersSearchHint => 'Zoeken op naam, telefoon of e-mail';
+
+  @override
+  String get littersSearchHint => 'Zoeken op nest, moeder of vader';
+
+  @override
+  String get listNoMatches => 'Niets komt overeen met deze zoekopdracht.';
+
+  @override
   String get herdFilterAll => 'Alle';
 
   @override

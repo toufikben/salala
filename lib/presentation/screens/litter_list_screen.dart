@@ -7,6 +7,7 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/gestation.dart';
+import '../../core/utils/herd_search.dart';
 import '../../data/models/animal.dart';
 import '../../data/models/litter.dart';
 import '../../services/litter_pdf.dart';
@@ -20,17 +21,75 @@ import '../widgets/litter_pedigree.dart';
 import '../widgets/record_refusal.dart';
 import '../widgets/companion_nav_bar.dart';
 
-class LitterListScreen extends ConsumerWidget {
+class LitterListScreen extends ConsumerStatefulWidget {
   const LitterListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LitterListScreen> createState() => _LitterListScreenState();
+}
+
+class _LitterListScreenState extends ConsumerState<LitterListScreen> {
+  String _query = '';
+  final TextEditingController _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// The litters the search keeps: the litter's own name first, then the
+  /// parents' names — "Nala's litter" is how a whelping is remembered at the
+  /// vet, not by the name typed into it on the day.
+  List<Litter> _filtered(List<Litter> list, List<Animal> animals) {
+    final needle = normalizeForSearch(_query);
+    if (needle.isEmpty) return list;
+    return list.where((litter) {
+      final fields = <String>[
+        litter.name,
+        animalById(animals, litter.damId)?.name ?? '',
+        animalById(animals, litter.sireId)?.name ?? '',
+      ];
+      return fields.any((f) => normalizeForSearch(f).contains(needle));
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final litters = ref.watch(littersProvider);
     final animals = ref.watch(animalsProvider).value ?? const <Animal>[];
+    final filtering = normalizeForSearch(_query).isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navLitters)),
+      appBar: AppBar(
+        title: Text(l10n.navLitters),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.done,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: l10n.littersSearchHint,
+                isDense: true,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: filtering
+                    ? IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
       bottomNavigationBar: const CompanionNavBar(index: 1),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppPaths.newLitter),
@@ -45,15 +104,25 @@ class LitterListScreen extends ConsumerWidget {
             child: Text(l10n.actionRetry),
           ),
         ),
-        data: (list) => list.isEmpty
-            ? const _EmptyBody()
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
-                children: <Widget>[
-                  for (final litter in list)
-                    _LitterCard(litter: litter, animals: animals),
-                ],
+        data: (list) {
+          if (list.isEmpty) return const _EmptyBody();
+          final filtered = _filtered(list, animals);
+          if (filtered.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(l10n.listNoMatches, textAlign: TextAlign.center),
               ),
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
+            children: <Widget>[
+              for (final litter in filtered)
+                _LitterCard(litter: litter, animals: animals),
+            ],
+          );
+        },
       ),
     );
   }

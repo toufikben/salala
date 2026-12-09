@@ -614,6 +614,24 @@ abstract class AppLocalizations {
   /// **'Enter the current PIN, then choose a new one.'**
   String get settingsChangePinBody;
 
+  /// No description provided for @buyersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, phone or email'**
+  String get buyersSearchHint;
+
+  /// No description provided for @littersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by litter, dam or sire'**
+  String get littersSearchHint;
+
+  /// No description provided for @listNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches this search.'**
+  String get listNoMatches;
+
   /// No description provided for @herdFilterAll.
   ///
   /// In en, this message translates to:

@@ -293,6 +293,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsChangePinBody => 'أدخل الرمز الحالي ثم اختر رمزًا جديدًا.';
 
   @override
+  String get buyersSearchHint => 'ابحث بالاسم أو الهاتف أو البريد';
+
+  @override
+  String get littersSearchHint => 'ابحث بالبطن أو الأم أو الأب';
+
+  @override
+  String get listNoMatches => 'لا شيء يطابق هذا البحث.';
+
+  @override
   String get herdFilterAll => 'الكل';
 
   @override
