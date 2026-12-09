@@ -205,8 +205,16 @@ Animal _animal(String id, String name, Sex sex) => Animal(
 final IntegrationTestWidgetsFlutterBinding _binding =
     IntegrationTestWidgetsFlutterBinding.instance;
 
+bool _surfaceReady = false;
+
 Future<void> _shot(String name) async {
   try {
+    // Flutter 3.47 refuses screenshots until the surface is converted to an
+    // image once (run 48268556991: every shot failed without this).
+    if (!_surfaceReady) {
+      await _binding.convertFlutterSurfaceToImage();
+      _surfaceReady = true;
+    }
     final bytes = await _binding.takeScreenshot(name);
     debugPrint('QA_SCREENSHOT $name bytes=${bytes.length}');
   } catch (error) {
@@ -224,6 +232,18 @@ Future<void> _tapIn(
   Finder finder, {
   required Type screen,
 }) async {
+  if (finder.evaluate().isEmpty) {
+    // The row may sit ABOVE the current scroll position (returning from a
+    // deep Settings row to one near the top). scrollUntilVisible only walks
+    // down, so reveal upwards first or it exhausts with "No element"
+    // (run 48268556991, 'Companion Pro' after Share).
+    final scrollable = _scrollableIn(screen).first;
+    for (var drag = 0; drag < 4 && finder.evaluate().isEmpty; drag++) {
+      await tester.drag(scrollable, const Offset(0, 900));
+      await tester.pump();
+    }
+    await _settleRealIo(tester);
+  }
   if (finder.evaluate().isEmpty) {
     await tester.scrollUntilVisible(
       finder,
@@ -251,7 +271,10 @@ Future<void> _back(WidgetTester tester) async {
 Future<void> _save(WidgetTester tester) async {
   final save = find.widgetWithText(FilledButton, 'Save');
   await tester.ensureVisible(save);
-  await tester.pump();
+  // Settled, not one frame: on a real device ensureVisible animates the
+  // scroll, and a tap fired mid-animation misses the button entirely
+  // (run 48268556991, animal form Save).
+  await tester.pumpAndSettle();
   await tester.tap(save);
   await _settleRealIo(tester);
   await _settleRealIo(tester);

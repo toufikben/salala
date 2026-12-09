@@ -143,8 +143,8 @@ jobs:
             flutter devices
             flutter test integration_test/exhaustive_qa_test.dart -d emulator-5554 --dart-define=use_arabic=true -r expanded > qa-artifacts/emulator-test.log 2>&1; echo $? > qa-artifacts/emulator-exit.txt; tail -n 120 qa-artifacts/emulator-test.log
             adb shell ls -R /sdcard/Android/data/com.toufikben.ledger > qa-artifacts/device-files.txt 2>&1 || true
-            adb shell tar -czf - /sdcard/Android/data/com.toufikben.ledger/files/screenshots > qa-artifacts/screenshots.tgz 2>/dev/null || true
-            adb shell tar -czf - /sdcard/Android/data/com.toufikben.ledger.debug/files/screenshots > qa-artifacts/screenshots-debug.tgz 2>/dev/null || true
+            adb shell tar -czf - /sdcard/Android/data/com.toufikben.ledger/files > qa-artifacts/app-files.tgz 2>/dev/null || true
+            adb shell find /sdcard/Android/data -type f -name "*.png" > qa-artifacts/device-pngs.txt 2>&1 || true
             adb logcat -d > qa-artifacts/logcat.txt 2>&1 || true
             adb shell uiautomator dump /sdcard/qa-final-ui.xml > /dev/null 2>&1 || true; adb pull /sdcard/qa-final-ui.xml qa-artifacts/final-ui.xml > /dev/null 2>&1 || true
             adb exec-out screencap -p > qa-artifacts/screenshots/final-screen.png 2>/dev/null || true
