@@ -11,6 +11,24 @@ import xml.etree.ElementTree as ET
 
 path, needle = sys.argv[1], sys.argv[2]
 
+if needle.startswith("--edit"):
+    # The Nth editable field's center. Flutter field labels do not reliably
+    # surface as node text (the label rides the editable node's semantics),
+    # but the fields themselves are nodes in tree order — Name before
+    # Species before Breed — which is the order a reader meets them too.
+    index = int(needle.split()[1])
+    try:
+        root = ET.parse(path).getroot()
+        nodes = [n for n in root.iter("node") if "EditText" in (n.get("class") or "")]
+    except Exception:
+        nodes = []
+    if 0 <= index < len(nodes):
+        match = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", nodes[index].get("bounds") or "")
+        if match:
+            x1, y1, x2, y2 = (int(match.group(i)) for i in range(1, 5))
+            print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
+    sys.exit(0)
+
 if needle == "--list":
     try:
         root = ET.parse(path).getroot()
@@ -20,7 +38,7 @@ if needle == "--list":
         ]
     except Exception:
         texts = re.findall(r'(?:text|content-desc)="([^"]*)"', open(path, encoding="utf-8", errors="replace").read())
-    print(" | ".join(t for t in texts if t)[:400])
+    print(" | ".join(t for t in texts if t)[:3000])
     sys.exit(0)
 
 try:

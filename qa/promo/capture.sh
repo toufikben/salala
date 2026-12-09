@@ -80,6 +80,28 @@ tap_text_scrolling() {
   return 1
 }
 
+tap_edit() {
+  dump
+  local xy
+  xy=$(python3 qa/promo/find_text.py promo-shots/ui.xml "--edit $1" 2>&1 || true)
+  if [ -z "$xy" ]; then
+    echo "NO EDITABLE FIELD #$1"
+    return 1
+  fi
+  echo "tap editable #$1 at $xy"
+  # shellcheck disable=SC2086
+  adb shell input tap $xy
+  sleep 2
+}
+
+# Bottom navigation by position: the workflow pins the pixel_6 profile
+# (1080x2400), so the four destinations sit at fixed quarters of the bar.
+tap_nav() {
+  echo "tap nav $1"
+  adb shell input tap "$1" 2330
+  sleep 2
+}
+
 shot() {
   adb exec-out screencap -p > "promo-shots/$1.png"
   echo "shot $1 ($(stat -c%s "promo-shots/$1.png" 2>/dev/null || echo '?') bytes)"
@@ -104,13 +126,18 @@ shot 01_onboarding
 tap_text "Skip"
 wait_text "Add animal"
 
-# The animal form, filled the way a breeder fills it.
+# The animal form, filled the way a breeder fills it. Fields are tapped by
+# their order in the tree (Name, then Species): their labels do not surface
+# as node text reliably, but the editable nodes themselves do.
 tap_text_scrolling "Add animal"
 shot 02_animal_form
-tap_text "Name" && adb shell input text Pup
-tap_text "Species" && adb shell input text dog
+tap_edit 0 && adb shell input text Pup
 adb shell input keyevent 111
 sleep 1
+tap_edit 1 && adb shell input text dog
+adb shell input keyevent 111
+sleep 1
+swipe_up
 tap_text_scrolling "Save"
 sleep 2
 shot 03_animal_created
@@ -129,10 +156,10 @@ if tap_text "Calendar"; then
   back
 fi
 
-# The other three destinations.
-tap_text "Litters" && shot 07_litters
-tap_text "Buyers" && shot 08_buyers
-tap_text "Settings" && shot 09_settings
+# The other three destinations, by their fixed quarters of the bottom bar.
+tap_nav 405 && shot 07_litters
+tap_nav 675 && shot 08_buyers
+tap_nav 945 && shot 09_settings
 
 # Share: QR + store link.
 tap_text_scrolling "Share Companion"
