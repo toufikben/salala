@@ -12,16 +12,23 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../core/utils/finance_report.dart';
 import '../../core/utils/kennel_stats.dart';
 import '../../core/utils/money.dart';
 import '../../data/models/animal.dart';
 import '../../data/models/litter.dart';
 import '../../data/models/placement.dart';
+import '../../data/models/vet_visit.dart';
+import '../../services/finance_pdf.dart';
+import '../../services/pdf_layout.dart';
+import '../../services/trial.dart';
 import '../providers/app_providers.dart';
 import '../providers/record_providers.dart';
+import '../widgets/pro_gate.dart';
 
 class KennelStatsScreen extends ConsumerWidget {
   const KennelStatsScreen({super.key});
@@ -32,6 +39,7 @@ class KennelStatsScreen extends ConsumerWidget {
     final animals = ref.watch(animalsProvider).value ?? const <Animal>[];
     final litters = ref.watch(littersProvider).value ?? const <Litter>[];
     final placements = ref.watch(placementsProvider).value ?? const <Placement>[];
+    final visits = ref.watch(allVisitsProvider).value ?? const <VetVisit>[];
 
     final stats = kennelStats(
       animals: animals,
@@ -88,7 +96,20 @@ class KennelStatsScreen extends ConsumerWidget {
                 _Stat(l10n.statsNoRevenue, '—'),
             ],
           ),
-          const SizedBox(height: 4),
+          // The money, on paper: the same sums this page shows, for the
+          // accountant. Behind the reports gate like every other document —
+          // the numbers above are already Pro's, and their printout is too.
+          FilledButton.icon(
+            onPressed: () => _openFinanceReport(
+              context,
+              ref,
+              placements: placements,
+              visits: visits,
+            ),
+            icon: const Icon(Icons.picture_as_file_outlined),
+            label: Text(l10n.financeReportButton),
+          ),
+          const SizedBox(height: 12),
           Text(
             l10n.statsFooter,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -99,6 +120,62 @@ class KennelStatsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Builds and shares one year's finance document, after the reports gate.
+///
+/// The year is picked from the years the ledger actually holds money in:
+/// offering every year since the epoch would invite an empty report, and an
+/// empty report reads as a broken one.
+Future<void> _openFinanceReport(
+  BuildContext context,
+  WidgetRef ref, {
+  required List<Placement> placements,
+  required List<VetVisit> visits,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+
+  if (!await ensurePro(context, ref, ProFeature.reports)) return;
+
+  final years = availableFinanceYears(placements: placements, visits: visits);
+  if (years.isEmpty) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.financeReportNoData)));
+    return;
+  }
+  final year = await showDialog<int>(
+    context: context,
+    builder: (dialogContext) => SimpleDialog(
+      title: Text(l10n.financeReportDialogTitle),
+      children: <Widget>[
+        for (final y in years)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(dialogContext).pop(y),
+            child: Text('$y'),
+          ),
+      ],
+    ),
+  );
+  if (year == null || !context.mounted) return;
+
+  try {
+    final baseFont = await rootBundle.load(pdfFontAsset);
+    final bytes = await yearlyFinancePdf(
+      report: yearlyFinance(year: year, placements: placements, visits: visits),
+      l10n: l10n,
+      baseFont: baseFont,
+    );
+    final name = await ref
+        .read(packFilesProvider)
+        .shareBytes(
+          pdfFileName('finance-$year', DateTime.now()),
+          bytes,
+        );
+    messenger.showSnackBar(SnackBar(content: Text(l10n.packShared(name))));
+  } catch (error) {
+    debugPrint('Finance report failed: $error');
+    messenger.showSnackBar(SnackBar(content: Text(l10n.pdfFailed)));
   }
 }
 

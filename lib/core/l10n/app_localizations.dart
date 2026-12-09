@@ -668,6 +668,60 @@ abstract class AppLocalizations {
   /// **'The phone would not keep this choice.'**
   String get biometricNotStored;
 
+  /// No description provided for @financeReportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly finance report'**
+  String get financeReportButton;
+
+  /// No description provided for @financeReportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which year?'**
+  String get financeReportDialogTitle;
+
+  /// No description provided for @financeReportNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No priced handovers or vet costs are recorded yet.'**
+  String get financeReportNoData;
+
+  /// No description provided for @financePdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} finances'**
+  String financePdfTitle(int year);
+
+  /// No description provided for @financeCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get financeCurrency;
+
+  /// No description provided for @financeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get financeIncome;
+
+  /// No description provided for @financeExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get financeExpenses;
+
+  /// No description provided for @financeNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get financeNet;
+
+  /// No description provided for @financeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries'**
+  String financeCount(int count);
+
   /// No description provided for @calendarTitle.
   ///
   /// In en, this message translates to:

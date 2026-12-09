@@ -179,6 +179,29 @@
   "unlockWithBiometric": "Unlock with fingerprint",
   "unlockWithBiometricReason": "Unlock Companion",
   "biometricNotStored": "The phone would not keep this choice.",
+  "financeReportButton": "Yearly finance report",
+  "financeReportDialogTitle": "Which year?",
+  "financeReportNoData": "No priced handovers or vet costs are recorded yet.",
+  "financePdfTitle": "{year} finances",
+  "@financePdfTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "financeCurrency": "Currency",
+  "financeIncome": "Income",
+  "financeExpenses": "Expenses",
+  "financeNet": "Net",
+  "financeCount": "{count} entries",
+  "@financeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "calendarTitle": "Calendar",
   "calendarPreviousMonth": "Previous month",
   "calendarNextMonth": "Next month",

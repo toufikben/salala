@@ -320,6 +320,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricNotStored => 'The phone would not keep this choice.';
 
   @override
+  String get financeReportButton => 'Yearly finance report';
+
+  @override
+  String get financeReportDialogTitle => 'Which year?';
+
+  @override
+  String get financeReportNoData =>
+      'No priced handovers or vet costs are recorded yet.';
+
+  @override
+  String financePdfTitle(int year) {
+    return '$year finances';
+  }
+
+  @override
+  String get financeCurrency => 'Currency';
+
+  @override
+  String get financeIncome => 'Income';
+
+  @override
+  String get financeExpenses => 'Expenses';
+
+  @override
+  String get financeNet => 'Net';
+
+  @override
+  String financeCount(int count) {
+    return '$count entries';
+  }
+
+  @override
   String get calendarTitle => 'Calendar';
 
   @override

@@ -323,6 +323,38 @@ class AppLocalizationsPt extends AppLocalizations {
       'O telemóvel não conseguiu guardar esta escolha.';
 
   @override
+  String get financeReportButton => 'Relatório financeiro anual';
+
+  @override
+  String get financeReportDialogTitle => 'Qual ano?';
+
+  @override
+  String get financeReportNoData =>
+      'Nenhuma transferência com preço ou despesa veterinária registada ainda.';
+
+  @override
+  String financePdfTitle(int year) {
+    return 'Finanças $year';
+  }
+
+  @override
+  String get financeCurrency => 'Moeda';
+
+  @override
+  String get financeIncome => 'Receitas';
+
+  @override
+  String get financeExpenses => 'Despesas';
+
+  @override
+  String get financeNet => 'Líquido';
+
+  @override
+  String financeCount(int count) {
+    return '$count lançamentos';
+  }
+
+  @override
   String get calendarTitle => 'Calendário';
 
   @override

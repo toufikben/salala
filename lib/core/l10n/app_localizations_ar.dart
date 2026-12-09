@@ -320,6 +320,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get biometricNotStored => 'تعذّر حفظ هذا الاختيار على الهاتف.';
 
   @override
+  String get financeReportButton => 'تقرير مالي سنوي';
+
+  @override
+  String get financeReportDialogTitle => 'أي سنة؟';
+
+  @override
+  String get financeReportNoData =>
+      'لا توجد تسليمات بأسعار أو تكاليف بيطرية مسجلة بعد.';
+
+  @override
+  String financePdfTitle(int year) {
+    return 'مالية $year';
+  }
+
+  @override
+  String get financeCurrency => 'العملة';
+
+  @override
+  String get financeIncome => 'الدخل';
+
+  @override
+  String get financeExpenses => 'المصروفات';
+
+  @override
+  String get financeNet => 'الصافي';
+
+  @override
+  String financeCount(int count) {
+    return '$count قيد';
+  }
+
+  @override
   String get calendarTitle => 'التقويم';
 
   @override

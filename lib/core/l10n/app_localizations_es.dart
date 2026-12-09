@@ -322,6 +322,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String get biometricNotStored => 'El teléfono no pudo guardar esta elección.';
 
   @override
+  String get financeReportButton => 'Informe financiero anual';
+
+  @override
+  String get financeReportDialogTitle => '¿Qué año?';
+
+  @override
+  String get financeReportNoData =>
+      'Aún no hay entregas con precio ni gastos veterinarios registrados.';
+
+  @override
+  String financePdfTitle(int year) {
+    return 'Finanzas $year';
+  }
+
+  @override
+  String get financeCurrency => 'Moneda';
+
+  @override
+  String get financeIncome => 'Ingresos';
+
+  @override
+  String get financeExpenses => 'Gastos';
+
+  @override
+  String get financeNet => 'Neto';
+
+  @override
+  String financeCount(int count) {
+    return '$count apuntes';
+  }
+
+  @override
   String get calendarTitle => 'Calendario';
 
   @override

@@ -323,6 +323,38 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il telefono non ha potuto salvare questa scelta.';
 
   @override
+  String get financeReportButton => 'Rapporto finanziario annuale';
+
+  @override
+  String get financeReportDialogTitle => 'Quale anno?';
+
+  @override
+  String get financeReportNoData =>
+      'Nessuna cessione con prezzo o spesa veterinaria registrata.';
+
+  @override
+  String financePdfTitle(int year) {
+    return 'Finanze $year';
+  }
+
+  @override
+  String get financeCurrency => 'Valuta';
+
+  @override
+  String get financeIncome => 'Entrate';
+
+  @override
+  String get financeExpenses => 'Spese';
+
+  @override
+  String get financeNet => 'Netto';
+
+  @override
+  String financeCount(int count) {
+    return '$count voci';
+  }
+
+  @override
   String get calendarTitle => 'Calendario';
 
   @override
