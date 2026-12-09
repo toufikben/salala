@@ -224,6 +224,7 @@ jobs:
             test/core/growth_axis_test.dart \
             test/core/agenda_test.dart \
             test/core/herd_filter_test.dart \
+            test/core/calendar_events_test.dart \
             test/core/reminders_test.dart \
             2>&1 | tee qa-artifacts/chrome/chrome-platform-tests.log
           echo "${PIPESTATUS[0]}" > qa-artifacts/chrome/chrome-platform-exit.txt

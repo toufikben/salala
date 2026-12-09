@@ -320,6 +320,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricNotStored => 'The phone would not keep this choice.';
 
   @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarPreviousMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String get calendarNoEvents => 'Nothing on this day.';
+
+  @override
+  String get calendarDoseDue => 'Dose due';
+
+  @override
+  String get calendarDoseGiven => 'Dose given';
+
+  @override
+  String get calendarMating => 'Mating';
+
+  @override
+  String get calendarExpectedWhelping => 'Expected whelping';
+
+  @override
+  String get calendarWhelping => 'Whelping';
+
+  @override
+  String get calendarWeaning => 'Weaning';
+
+  @override
+  String get calendarTestExpiry => 'Screening expires';
+
+  @override
+  String get calendarVisit => 'Vet visit';
+
+  @override
   String get backupBannerNever => 'No backup has left this phone yet';
 
   @override

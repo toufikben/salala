@@ -323,6 +323,42 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il telefono non ha potuto salvare questa scelta.';
 
   @override
+  String get calendarTitle => 'Calendario';
+
+  @override
+  String get calendarPreviousMonth => 'Mese precedente';
+
+  @override
+  String get calendarNextMonth => 'Mese successivo';
+
+  @override
+  String get calendarNoEvents => 'Niente in questo giorno.';
+
+  @override
+  String get calendarDoseDue => 'Vaccino da fare';
+
+  @override
+  String get calendarDoseGiven => 'Vaccino fatto';
+
+  @override
+  String get calendarMating => 'Accoppiamento';
+
+  @override
+  String get calendarExpectedWhelping => 'Parto previsto';
+
+  @override
+  String get calendarWhelping => 'Parto';
+
+  @override
+  String get calendarWeaning => 'Svezzamento';
+
+  @override
+  String get calendarTestExpiry => 'Screening in scadenza';
+
+  @override
+  String get calendarVisit => 'Visita veterinaria';
+
+  @override
   String get backupBannerNever =>
       'Nessun backup è ancora uscito da questo telefono';
 

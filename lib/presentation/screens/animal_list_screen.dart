@@ -216,6 +216,11 @@ class _AnimalListScreenState extends ConsumerState<AnimalListScreen> {
       appBar: AppBar(
         title: Text(l10n.navAnimals),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.calendarTitle,
+            icon: const Icon(Icons.calendar_month_outlined),
+            onPressed: () => context.push(AppPaths.calendar),
+          ),
           PopupMenuButton<String>(
             tooltip: l10n.herdSortTitle,
             onSelected: _onFilterMenu,

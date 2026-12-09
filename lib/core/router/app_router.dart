@@ -8,6 +8,7 @@ import '../../presentation/screens/animal_form_screen.dart';
 import '../../presentation/screens/animal_list_screen.dart';
 import '../../presentation/screens/about_screen.dart';
 import '../../presentation/screens/buyer_list_screen.dart';
+import '../../presentation/screens/calendar_screen.dart';
 import '../../presentation/screens/health_test_form_screen.dart';
 import '../../presentation/screens/help_screen.dart';
 import '../../presentation/screens/kennel_stats_screen.dart';
@@ -34,6 +35,7 @@ class AppPaths {
   static const String litters = '/litters';
   static const String newLitter = '/litters/new';
   static const String buyers = '/buyers';
+  static const String calendar = '/calendar';
   static const String settings = '/settings';
   static const String onboarding = '/welcome';
   static const String about = '/settings/about';
@@ -130,6 +132,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: <RouteBase>[
+      GoRoute(
+        path: AppPaths.calendar,
+        builder: (context, state) => const CalendarScreen(),
+      ),
       GoRoute(
         path: AppPaths.onboarding,
         builder: (context, state) =>

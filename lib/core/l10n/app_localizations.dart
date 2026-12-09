@@ -668,6 +668,78 @@ abstract class AppLocalizations {
   /// **'The phone would not keep this choice.'**
   String get biometricNotStored;
 
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calendarPreviousMonth;
+
+  /// No description provided for @calendarNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calendarNextMonth;
+
+  /// No description provided for @calendarNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this day.'**
+  String get calendarNoEvents;
+
+  /// No description provided for @calendarDoseDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose due'**
+  String get calendarDoseDue;
+
+  /// No description provided for @calendarDoseGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose given'**
+  String get calendarDoseGiven;
+
+  /// No description provided for @calendarMating.
+  ///
+  /// In en, this message translates to:
+  /// **'Mating'**
+  String get calendarMating;
+
+  /// No description provided for @calendarExpectedWhelping.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected whelping'**
+  String get calendarExpectedWhelping;
+
+  /// No description provided for @calendarWhelping.
+  ///
+  /// In en, this message translates to:
+  /// **'Whelping'**
+  String get calendarWhelping;
+
+  /// No description provided for @calendarWeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Weaning'**
+  String get calendarWeaning;
+
+  /// No description provided for @calendarTestExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Screening expires'**
+  String get calendarTestExpiry;
+
+  /// No description provided for @calendarVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Vet visit'**
+  String get calendarVisit;
+
   /// No description provided for @backupBannerNever.
   ///
   /// In en, this message translates to:

@@ -323,6 +323,42 @@ class AppLocalizationsPt extends AppLocalizations {
       'O telemóvel não conseguiu guardar esta escolha.';
 
   @override
+  String get calendarTitle => 'Calendário';
+
+  @override
+  String get calendarPreviousMonth => 'Mês anterior';
+
+  @override
+  String get calendarNextMonth => 'Mês seguinte';
+
+  @override
+  String get calendarNoEvents => 'Nada neste dia.';
+
+  @override
+  String get calendarDoseDue => 'Vacina em falta';
+
+  @override
+  String get calendarDoseGiven => 'Vacina dada';
+
+  @override
+  String get calendarMating => 'Cobrição';
+
+  @override
+  String get calendarExpectedWhelping => 'Parto esperado';
+
+  @override
+  String get calendarWhelping => 'Parto';
+
+  @override
+  String get calendarWeaning => 'Desmame';
+
+  @override
+  String get calendarTestExpiry => 'Rastreio a expirar';
+
+  @override
+  String get calendarVisit => 'Visita veterinária';
+
+  @override
   String get backupBannerNever => 'Nenhuma cópia saiu ainda deste telemóvel';
 
   @override

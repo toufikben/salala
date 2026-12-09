@@ -320,6 +320,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get biometricNotStored => 'تعذّر حفظ هذا الاختيار على الهاتف.';
 
   @override
+  String get calendarTitle => 'التقويم';
+
+  @override
+  String get calendarPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get calendarNextMonth => 'الشهر التالي';
+
+  @override
+  String get calendarNoEvents => 'لا شيء في هذا اليوم.';
+
+  @override
+  String get calendarDoseDue => 'جرعة مستحقة';
+
+  @override
+  String get calendarDoseGiven => 'جرعة معطاة';
+
+  @override
+  String get calendarMating => 'تلقيح';
+
+  @override
+  String get calendarExpectedWhelping => 'ولادة متوقعة';
+
+  @override
+  String get calendarWhelping => 'ولادة';
+
+  @override
+  String get calendarWeaning => 'فطام';
+
+  @override
+  String get calendarTestExpiry => 'انتهاء فحص';
+
+  @override
+  String get calendarVisit => 'زيارة بيطرية';
+
+  @override
   String get backupBannerNever => 'لم يخرج أي نسخ احتياطي من هذا الهاتف بعد';
 
   @override

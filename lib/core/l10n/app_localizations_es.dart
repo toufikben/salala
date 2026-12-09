@@ -322,6 +322,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get biometricNotStored => 'El teléfono no pudo guardar esta elección.';
 
   @override
+  String get calendarTitle => 'Calendario';
+
+  @override
+  String get calendarPreviousMonth => 'Mes anterior';
+
+  @override
+  String get calendarNextMonth => 'Mes siguiente';
+
+  @override
+  String get calendarNoEvents => 'Nada este día.';
+
+  @override
+  String get calendarDoseDue => 'Vacuna pendiente';
+
+  @override
+  String get calendarDoseGiven => 'Vacuna dada';
+
+  @override
+  String get calendarMating => 'Monta';
+
+  @override
+  String get calendarExpectedWhelping => 'Parto esperado';
+
+  @override
+  String get calendarWhelping => 'Parto';
+
+  @override
+  String get calendarWeaning => 'Destete';
+
+  @override
+  String get calendarTestExpiry => 'Prueba caduca';
+
+  @override
+  String get calendarVisit => 'Visita al veterinario';
+
+  @override
   String get backupBannerNever =>
       'Aún no ha salido ninguna copia de este teléfono';
 

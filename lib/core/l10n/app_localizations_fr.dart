@@ -323,6 +323,42 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le téléphone n\'a pas pu enregistrer ce choix.';
 
   @override
+  String get calendarTitle => 'Calendrier';
+
+  @override
+  String get calendarPreviousMonth => 'Mois précédent';
+
+  @override
+  String get calendarNextMonth => 'Mois suivant';
+
+  @override
+  String get calendarNoEvents => 'Rien ce jour-là.';
+
+  @override
+  String get calendarDoseDue => 'Vaccin à faire';
+
+  @override
+  String get calendarDoseGiven => 'Vaccin donné';
+
+  @override
+  String get calendarMating => 'Saillie';
+
+  @override
+  String get calendarExpectedWhelping => 'Mise bas prévue';
+
+  @override
+  String get calendarWhelping => 'Mise bas';
+
+  @override
+  String get calendarWeaning => 'Sevrage';
+
+  @override
+  String get calendarTestExpiry => 'Dépistage expirant';
+
+  @override
+  String get calendarVisit => 'Visite vétérinaire';
+
+  @override
   String get backupBannerNever =>
       'Aucune sauvegarde n\'a encore quitté ce téléphone';
 

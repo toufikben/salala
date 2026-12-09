@@ -321,6 +321,42 @@ class AppLocalizationsNl extends AppLocalizations {
   String get biometricNotStored => 'De telefoon kon deze keuze niet opslaan.';
 
   @override
+  String get calendarTitle => 'Kalender';
+
+  @override
+  String get calendarPreviousMonth => 'Vorige maand';
+
+  @override
+  String get calendarNextMonth => 'Volgende maand';
+
+  @override
+  String get calendarNoEvents => 'Niets op deze dag.';
+
+  @override
+  String get calendarDoseDue => 'Vaccinatie verschuldigd';
+
+  @override
+  String get calendarDoseGiven => 'Vaccinatie gegeven';
+
+  @override
+  String get calendarMating => 'Dekking';
+
+  @override
+  String get calendarExpectedWhelping => 'Verwachte worping';
+
+  @override
+  String get calendarWhelping => 'Worping';
+
+  @override
+  String get calendarWeaning => 'Spelen';
+
+  @override
+  String get calendarTestExpiry => 'Screening verloopt';
+
+  @override
+  String get calendarVisit => 'Dierenartsbezoek';
+
+  @override
   String get backupBannerNever =>
       'Er is nog geen back-up van deze telefoon gegaan';
 

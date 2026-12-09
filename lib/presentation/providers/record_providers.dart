@@ -27,6 +27,16 @@ final allVaccinationsProvider = FutureProvider.autoDispose<List<Vaccination>>(
   (ref) => ref.read(daosProvider).vaccinations.all(),
 );
 
+/// Every screening on the phone, for the calendar's expiry marks.
+final allHealthTestsProvider = FutureProvider.autoDispose<List<HealthTest>>(
+  (ref) => ref.read(daosProvider).healthTests.all(),
+);
+
+/// Every consultation on the phone, for the calendar's visit marks.
+final allVisitsProvider = FutureProvider.autoDispose<List<VetVisit>>(
+  (ref) => ref.read(daosProvider).vetVisits.all(),
+);
+
 /// One animal's vaccination history, newest dose first.
 ///
 /// Family + autoDispose rather than a controller per animal: a herd is open-ended
