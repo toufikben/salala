@@ -65,6 +65,8 @@ void main() {
       'upgradeStudioTitle',
       'settingsProTitle',
       'animalNotes',
+      // "Net" is the French word for the finance column as well as the English.
+      'financeNet',
       'recordsPhotos',
       'recordsPlacements',
       'settingsCsvVaccinations',

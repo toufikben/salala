@@ -10,8 +10,38 @@ import sys
 import xml.etree.ElementTree as ET
 
 path, needle = sys.argv[1], sys.argv[2]
-root = ET.parse(path).getroot()
-for node in root.iter("node"):
+
+if needle == "--list":
+    try:
+        root = ET.parse(path).getroot()
+        texts = [
+            (n.get("text") or n.get("content-desc") or "").strip()
+            for n in root.iter("node")
+        ]
+    except Exception:
+        texts = re.findall(r'(?:text|content-desc)="([^"]*)"', open(path, encoding="utf-8", errors="replace").read())
+    print(" | ".join(t for t in texts if t)[:400])
+    sys.exit(0)
+
+try:
+    root = ET.parse(path).getroot()
+    nodes = list(root.iter("node"))
+except Exception:
+    # A dump with a stray unescaped character must not blind the capture:
+    # fall back to reading the attributes straight off the text.
+    raw = open(path, encoding="utf-8", errors="replace").read()
+    for text, desc, bounds in re.findall(
+        r'text="([^"]*)"[^>]*content-desc="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', raw
+    ):
+        pass
+    for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', raw):
+        if m.group(1) == needle:
+            x1, y1, x2, y2 = (int(m.group(i)) for i in range(2, 6))
+            print(f"{(x1 + x2) // 2} {(y1 + y2) // 2}")
+            break
+    sys.exit(0)
+
+for node in nodes:
     if node.get("text") == needle or node.get("content-desc") == needle:
         match = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
         if match:

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:companion/core/l10n/app_localizations.dart';
 import 'package:companion/core/utils/finance_report.dart';
 import 'package:companion/data/models/placement.dart';
@@ -27,6 +28,12 @@ Future<AppLocalizations> messages(String language) =>
     AppLocalizations.delegate.load(Locale(language));
 
 void main() {
+  // The document dates its masthead through intl, and a bare test body has
+  // no locale tables until they are loaded — the app does it in main().
+  setUpAll(() async {
+    await initializeDateFormatting();
+  });
+
   test('a year of money renders as a document', () async {
     final report = yearlyFinance(
       year: 2026,

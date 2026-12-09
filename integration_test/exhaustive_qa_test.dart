@@ -285,6 +285,7 @@ Future<void> _save(WidgetTester tester) async {
   final rootHeight =
       tester.view.physicalSize.height / tester.view.devicePixelRatio;
   for (var attempt = 0; attempt < 6; attempt++) {
+    if (save.evaluate().isEmpty) return;
     final center = tester.getCenter(save);
     if (center.dy >= 0 && center.dy < rootHeight) break;
     await tester.drag(scrollable.first, const Offset(0, -900));
@@ -299,6 +300,10 @@ Future<void> _save(WidgetTester tester) async {
   // the warning's replacement, and the callers still assert the form closed
   // and the row landed, so a tap that truly never arrived cannot pass here.
   for (var attempt = 0; attempt < 4; attempt++) {
+    // A previous attempt may already have saved and popped the form; the
+    // finder then matches nothing (or only the offstage route under the
+    // pop animation), and tapping it would throw instead of reporting done.
+    if (save.evaluate().isEmpty) break;
     await tester.tap(save, warnIfMissed: false);
     await tester.pumpAndSettle();
     if (save.evaluate().isEmpty) break;

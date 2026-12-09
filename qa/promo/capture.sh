@@ -20,14 +20,36 @@ done
 dump() {
   adb shell uiautomator dump /sdcard/promo-ui.xml >/dev/null 2>&1
   adb pull /sdcard/promo-ui.xml promo-shots/ui.xml >/dev/null 2>&1
+  echo "dump: $(stat -c%s promo-shots/ui.xml 2>/dev/null || echo MISSING) bytes"
+}
+
+find_xy() {
+  python3 qa/promo/find_text.py promo-shots/ui.xml "$1" 2>&1 || true
+}
+
+# Cold start on swiftshader takes a while: the first seconds are the white
+# splash, and taps fired then (plus the swipes of a scrolling search) walk
+# the state away. Wait until the named text is actually on screen.
+wait_text() {
+  local target="$1"
+  for _ in $(seq 1 30); do
+    dump
+    if [ -n "$(find_xy "$target")" ]; then
+      echo "on screen: $target"
+      return 0
+    fi
+    sleep 2
+  done
+  echo "TIMEOUT waiting for: $target; texts: $(find_xy --list)"
+  return 1
 }
 
 tap_text() {
   local target="$1"
-  for _ in 1 2; do
+  for _ in 1 2 3 4; do
     dump
     local xy
-    xy=$(python3 qa/promo/find_text.py promo-shots/ui.xml "$target" 2>/dev/null || true)
+    xy=$(find_xy "$target")
     if [ -n "$xy" ]; then
       echo "tap [$target] at $xy"
       # shellcheck disable=SC2086
@@ -35,14 +57,14 @@ tap_text() {
       sleep 2
       return 0
     fi
-    sleep 1
+    sleep 2
   done
-  echo "NOT FOUND: $target"
+  echo "NOT FOUND: $target; texts: $(find_xy --list)"
   return 1
 }
 
 swipe_up() {
-  adb shell input swipe 540 1800 540 700 300
+  adb shell input swipe 540 1600 540 800 300
   sleep 1
 }
 
@@ -70,8 +92,10 @@ adb shell pm clear com.toufikben.ledger
 adb shell am start -n com.toufikben.ledger/.MainActivity
 sleep 4
 
+wait_text "One record per animal"
 shot 01_onboarding
 tap_text "Skip"
+wait_text "Add animal"
 
 # The animal form, filled the way a breeder fills it.
 tap_text_scrolling "Add animal"
