@@ -292,7 +292,19 @@ Future<void> _save(WidgetTester tester) async {
     await tester.ensureVisible(save);
     await tester.pumpAndSettle();
   }
-  await tester.tap(save);
+  // The tap is retried, silently: on the emulator the button can sit inside
+  // the scrollable's IgnorePointer while its settle finishes (run
+  // 48354687209 — center on screen, hit path through the IgnorePointer, the
+  // button's own listener absent). warnIfMissed is off because the retry is
+  // the warning's replacement, and the callers still assert the form closed
+  // and the row landed, so a tap that truly never arrived cannot pass here.
+  for (var attempt = 0; attempt < 4; attempt++) {
+    await tester.tap(save, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    if (save.evaluate().isEmpty) break;
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+  }
   await _settleRealIo(tester);
   await _settleRealIo(tester);
 }

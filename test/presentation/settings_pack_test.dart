@@ -14,6 +14,7 @@ import 'package:companion/presentation/widgets/animal_card.dart';
 import 'package:companion/services/data_pack.dart';
 import 'package:companion/services/pack_archive.dart';
 import 'package:companion/services/pack_files.dart';
+import 'package:sqflite/sqflite.dart' show ConflictAlgorithm;
 
 import '../helpers/fake_notification_writer.dart';
 import '../helpers/fake_pack_files.dart';
@@ -595,7 +596,7 @@ void main() {
           'key': 'last_pack_exported_at',
           'value': '${DateTime(2026, 1, 1).millisecondsSinceEpoch}',
           'updated_at': 0,
-        }),
+        }, conflictAlgorithm: ConflictAlgorithm.replace),
       );
       await goTo(tester, 'Settings');
 

@@ -30,7 +30,13 @@ void main() {
   testWidgets('a phone that never backed up says so on the herd', (
     tester,
   ) async {
-    await pumpApp(tester, seed: <Animal>[_animal('Atlas')]);
+    // The harness seeds a just-now backup by default; this case is the row
+    // absent, so it removes what the harness planted.
+    await pumpApp(
+      tester,
+      seed: <Animal>[_animal('Atlas')],
+      beforeLaunch: clearLastBackup(),
+    );
 
     expect(find.text('No backup has left this phone yet'), findsOneWidget);
     expect(find.text('Export records'), findsOneWidget);

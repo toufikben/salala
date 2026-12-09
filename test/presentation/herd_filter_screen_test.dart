@@ -74,7 +74,12 @@ void main() {
     await tester.pump();
     expect(find.text('Milo'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Breeding only'));
+    // The chip row scrolls horizontally and this chip starts off the right
+    // edge on a phone width; bring it on screen before tapping it.
+    final breedingChip = find.widgetWithText(FilterChip, 'Breeding only');
+    await tester.ensureVisible(breedingChip);
+    await tester.pumpAndSettle();
+    await tester.tap(breedingChip);
     await settleRealIo(tester);
     expect(cardNames(tester), <String>['Nala']);
   });
