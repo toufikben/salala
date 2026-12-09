@@ -293,6 +293,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Introduzca el PIN actual y elija uno nuevo.';
 
   @override
+  String get settingsTheme => 'Apariencia';
+
+  @override
+  String get settingsThemeSystem => 'Predeterminado del sistema';
+
+  @override
+  String get settingsThemeLight => 'Claro';
+
+  @override
+  String get settingsThemeDark => 'Oscuro';
+
+  @override
+  String get themeNotStored => 'El teléfono no pudo guardar esta apariencia.';
+
+  @override
   String get settingsLanguage => 'Idioma';
 
   @override

@@ -3,40 +3,43 @@ import 'package:flutter/material.dart';
 /// The palette, and the reason for it.
 ///
 /// This app is used outdoors in a kennel, often with one hand and in daylight, so
-/// contrast and touch size still outrank decoration. What changed is the *tone*:
-/// the first identity was a brown seed with everything else left to
-/// `ColorScheme.fromSeed`, which reads as a form. A ledger about animals that a
-/// breeder keeps for years should look like a place where the animals are, so the
-/// page is warm paper, the ink is a deep pine, and the accent is clay — the three
-/// colours of a stall at a show, not of a spreadsheet.
+/// contrast and touch size still outrank decoration. The identity is the 2026
+/// rebrand: burnt orange does the structural work (selected tab, primary
+/// actions), a trust blue is the one cool accent — reserved for the
+/// breeding-stock chip, the single place a highlight must survive under a warm
+/// photograph — and the page stays warm paper so photos sit in the screen
+/// rather than on it.
 ///
-/// The seed is the pine. Clay is a second, explicit colour rather than something
-/// derived, because a derived tertiary drifted to a purple at this seed and the
-/// one place a warm highlight matters — the breeding-stock chip — turned lilac
-/// under a warm photo.
+/// The seed is orange-800 rather than the brighter orange the scheme suggests:
+/// white label text on the derived primary stays readable in sun, which an
+/// orange-500 primary would not. Blue is a second, explicit colour rather than
+/// something derived, because a derived tertiary drifted to a purple at this
+/// seed family and the chip it paints is the one warm thing on a herd of
+/// photographs.
 class AppColors {
   AppColors._();
 
-  /// Deep pine. Everything structural: app bar ink, selected tab, primary text.
-  static const Color seed = Color(0xFF1F5C4D);
+  /// Burnt orange. Everything structural: app bar ink, selected tab, primary
+  /// actions.
+  static const Color seed = Color(0xFF9A3412);
 
-  /// Clay. The accent a breeder's eye lands on: breeding stock, and nothing else
-  /// that is also a warning.
-  static const Color clay = Color(0xFFB4623C);
+  /// Trust blue. The accent reserved for breeding stock, and nothing else that
+  /// is also a warning.
+  static const Color clay = Color(0xFF2563EB);
 
   /// Warm paper, light scheme. Not white: a white page behind a photo makes the
   /// photo look grey, and this screen is mostly photos now.
-  static const Color paper = Color(0xFFFBF7F1);
+  static const Color paper = Color(0xFFFFF7ED);
 
   /// Warm charcoal, dark scheme. Not black, for the same reason.
-  static const Color inkPaper = Color(0xFF17181A);
+  static const Color inkPaper = Color(0xFF1C1917);
 
   static const Color breedingStock = Color(0xFF1B5E20);
 
   /// The only red in the app, and it means "late", never "wrong".
   static const Color overdue = Color(0xFFB3261E);
 
-  static const Color placed = Color(0xFF37474F);
+  static const Color placed = Color(0xFF57534E);
 }
 
 /// One corner radius for everything with a border, so a card, a photo and a field
@@ -45,13 +48,13 @@ class AppRadius {
   AppRadius._();
 
   /// Cards and the photograph inside them.
-  static const double card = 20;
+  static const double card = 24;
 
   /// A picture tile inside a card: the inner curve is tighter than the outer one
   /// so the two do not read as one shape drawn twice.
-  static const double photo = 14;
+  static const double photo = 16;
 
-  static const double field = 14;
+  static const double field = 16;
 }
 
 ThemeData buildAppTheme(Brightness brightness) {
@@ -67,28 +70,28 @@ ThemeData buildAppTheme(Brightness brightness) {
         tertiary: AppColors.clay,
         onTertiary: Colors.white,
         tertiaryContainer: light
-            ? const Color(0xFFFBE3D5)
-            : const Color(0xFF4A2818),
+            ? const Color(0xFFEFF6FF)
+            : const Color(0xFF1E3A8A),
         onTertiaryContainer: light
-            ? const Color(0xFF3B1B0B)
-            : const Color(0xFFFFDBC8),
+            ? const Color(0xFF172554)
+            : const Color(0xFFDBEAFE),
         // The page. `surface` is what every screen paints behind its cards, and the
         // difference between paper and white is most of what makes a photo sit in
         // the screen rather than on it.
         surface: light ? AppColors.paper : AppColors.inkPaper,
         surfaceContainerLowest: light ? Colors.white : const Color(0xFF101113),
         surfaceContainerLow: light
-            ? const Color(0xFFFFFCF7)
-            : const Color(0xFF1D1E21),
+            ? const Color(0xFFFFF9F2)
+            : const Color(0xFF292524),
         surfaceContainer: light
-            ? const Color(0xFFF5F0E8)
-            : const Color(0xFF232427),
+            ? const Color(0xFFFBEEE0)
+            : const Color(0xFF2E2A26),
         surfaceContainerHigh: light
-            ? const Color(0xFFEFE9DF)
-            : const Color(0xFF2B2C30),
+            ? const Color(0xFFF5E3CE)
+            : const Color(0xFF3B3631),
         surfaceContainerHighest: light
-            ? const Color(0xFFE7E0D5)
-            : const Color(0xFF34353A),
+            ? const Color(0xFFEDD9BE)
+            : const Color(0xFF4A443E),
       );
 
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);

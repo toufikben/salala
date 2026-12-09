@@ -218,6 +218,38 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale?>(
   LocaleController.new,
 );
 
+/// `main()` overrides this with the stored `theme_mode`, for the same reason
+/// as the language: the first frame must already be the breeder's appearance,
+/// not the system one replaced a second later.
+final initialThemeModeProvider = Provider<ThemeMode>(
+  (ref) => ThemeMode.system,
+);
+
+/// The appearance choice, with the language controller's rule: the row is
+/// written first and the state follows, so a phone that refused the write is
+/// never shown a theme it did not keep.
+class ThemeModeController extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() => ref.watch(initialThemeModeProvider);
+
+  Future<void> select(ThemeMode mode) async {
+    await ref
+        .read(settingsDaoProvider)
+        .write(SettingKeys.themeMode, mode.name);
+    state = mode;
+  }
+}
+
+final themeModeControllerProvider =
+    NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
+
+/// The stored appearance as a [ThemeMode], for `main()`'s pre-frame read.
+ThemeMode themeModeFromSetting(String? raw) => switch (raw) {
+  'light' => ThemeMode.light,
+  'dark' => ThemeMode.dark,
+  _ => ThemeMode.system,
+};
+
 class AnimalsController extends AsyncNotifier<List<Animal>> {
   @override
   Future<List<Animal>> build() => ref.read(daosProvider).animals.findAll();

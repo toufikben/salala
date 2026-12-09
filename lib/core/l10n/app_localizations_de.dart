@@ -294,6 +294,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Geben Sie die aktuelle PIN ein und wählen Sie dann eine neue.';
 
   @override
+  String get settingsTheme => 'Darstellung';
+
+  @override
+  String get settingsThemeSystem => 'Systemstandard';
+
+  @override
+  String get settingsThemeLight => 'Hell';
+
+  @override
+  String get settingsThemeDark => 'Dunkel';
+
+  @override
+  String get themeNotStored =>
+      'Das Telefon konnte diese Darstellung nicht speichern.';
+
+  @override
   String get settingsLanguage => 'Sprache';
 
   @override

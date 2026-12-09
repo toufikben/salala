@@ -293,6 +293,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsChangePinBody => 'أدخل الرمز الحالي ثم اختر رمزًا جديدًا.';
 
   @override
+  String get settingsTheme => 'المظهر';
+
+  @override
+  String get settingsThemeSystem => 'افتراضي النظام';
+
+  @override
+  String get settingsThemeLight => 'فاتح';
+
+  @override
+  String get settingsThemeDark => 'داكن';
+
+  @override
+  String get themeNotStored => 'تعذّر حفظ هذا المظهر على الهاتف.';
+
+  @override
   String get settingsLanguage => 'اللغة';
 
   @override

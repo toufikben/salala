@@ -614,6 +614,36 @@ abstract class AppLocalizations {
   /// **'Enter the current PIN, then choose a new one.'**
   String get settingsChangePinBody;
 
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// No description provided for @themeNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone would not keep this appearance.'**
+  String get themeNotStored;
+
   /// No description provided for @settingsLanguage.
   ///
   /// In en, this message translates to:

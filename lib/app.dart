@@ -110,6 +110,7 @@ class _CompanionAppState extends ConsumerState<CompanionApp>
       locale: ref.watch(localeControllerProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      themeMode: ref.watch(themeModeControllerProvider),
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),
     );

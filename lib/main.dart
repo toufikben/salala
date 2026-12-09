@@ -45,7 +45,11 @@ Future<void> _launch() async {
     p.join(await getDatabasesPath(), 'salala.db'),
   );
 
-  final languageCode = await SettingsDao(db).read(SettingKeys.languageCode);
+  final settings = SettingsDao(db);
+  final languageCode = await settings.read(SettingKeys.languageCode);
+  final themeMode = themeModeFromSetting(
+    await settings.read(SettingKeys.themeMode),
+  );
   final hasPin = await AppLockService().isLocked();
   // Read before the first frame for the same reason the language is: the launch
   // screen has to be decided once, not painted as the herd and then replaced with
@@ -71,6 +75,7 @@ Future<void> _launch() async {
             ? null
             : Locale(languageCode),
       ),
+      initialThemeModeProvider.overrideWithValue(themeMode),
       initialOnboardingSeenProvider.overrideWithValue(onboardingSeen),
     ],
   );

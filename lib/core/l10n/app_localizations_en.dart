@@ -291,6 +291,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the current PIN, then choose a new one.';
 
   @override
+  String get settingsTheme => 'Appearance';
+
+  @override
+  String get settingsThemeSystem => 'System default';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get themeNotStored => 'The phone would not keep this appearance.';
+
+  @override
   String get settingsLanguage => 'Language';
 
   @override

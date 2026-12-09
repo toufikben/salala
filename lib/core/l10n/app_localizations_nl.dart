@@ -292,6 +292,21 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voer de huidige pincode in en kies daarna een nieuwe.';
 
   @override
+  String get settingsTheme => 'Weergave';
+
+  @override
+  String get settingsThemeSystem => 'Systeemstandaard';
+
+  @override
+  String get settingsThemeLight => 'Licht';
+
+  @override
+  String get settingsThemeDark => 'Donker';
+
+  @override
+  String get themeNotStored => 'De telefoon kon deze weergave niet opslaan.';
+
+  @override
   String get settingsLanguage => 'Taal';
 
   @override

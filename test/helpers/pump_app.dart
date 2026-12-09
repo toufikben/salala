@@ -198,6 +198,7 @@ Future<void> waitForSchedulerCalls(
 Future<FakeSecureStorage> pumpApp(
   WidgetTester tester, {
   Locale? locale,
+  ThemeMode themeMode = ThemeMode.system,
   bool hasPin = false,
   FakeNotificationWriter? notifications,
   // The share sheet and the file picker, which no test runner can answer.
@@ -374,6 +375,7 @@ Future<FakeSecureStorage> pumpApp(
           remindersResyncProvider.overrideWith(AlreadyResynced.new),
         lockGracePeriodProvider.overrideWithValue(lockGrace),
         if (locale != null) initialLocaleProvider.overrideWithValue(locale),
+        initialThemeModeProvider.overrideWithValue(themeMode),
         initialOnboardingSeenProvider.overrideWithValue(onboardingSeen),
         if (review != null) reviewServiceProvider.overrideWithValue(review),
         billingEnabledProvider.overrideWithValue(access.billingEnabled),
@@ -527,6 +529,8 @@ const String appLockRefusalSentence =
     'The phone would not change the app lock.';
 const String languageRefusalSentence =
     'The phone would not keep this language.';
+const String themeRefusalSentence =
+    'The phone would not keep this appearance.';
 
 /// The wait a refusal has to be read from: as long as SQLite takes to answer, and
 /// no longer — the snackbar it answered with dismisses four seconds after it

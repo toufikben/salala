@@ -59,6 +59,15 @@ class SettingKeys {
   /// `default_species` never had a field to fill it. The form opens on `dog`.
   static const String languageCode = 'language_code';
 
+  /// The breeder's appearance choice: `system`, `light` or `dark`.
+  ///
+  /// A device setting like `lastPackExportedAt`, deliberately not carried by a
+  /// restored pack: the new phone's daylight is its own, and a pack that forced
+  /// the old phone's theme would repaint a screen nobody asked to repaint.
+  /// The language travels because the next reader is a different person; the
+  /// theme stays because the next reader is the same eyes on a different yard.
+  static const String themeMode = 'theme_mode';
+
   /// When a pack last left this phone, in unix milliseconds.
   ///
   /// Kept beside the export button rather than in the pack itself: the question

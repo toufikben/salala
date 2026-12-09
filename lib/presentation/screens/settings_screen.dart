@@ -40,6 +40,7 @@ class SettingsScreen extends ConsumerWidget {
           const _AppLockTile(),
           const _ChangePinTile(),
           const _LanguageTile(),
+          const _ThemeTile(),
           const Divider(height: 32),
           // Only when the app actually sells something. A free build showing a
           // "Pro" row is a row about a product that does not exist yet, and the
@@ -233,6 +234,70 @@ class _LanguageTileState extends ConsumerState<_LanguageTile> {
   String _endonym(String code, AppLocalizations l10n) => code == 'system'
       ? l10n.settingsLanguageSystem
       : lookupAppLocalizations(Locale(code)).languageName;
+}
+
+/// The appearance row: the theme as a choice, in the language tile's shape.
+///
+/// Dark followed the system until now, which is the right default outdoors and
+/// the wrong answer for a breeder whose phone is set to force-dark by a battery
+/// saver at noon. The write-first rule is the language controller's: a refused
+/// row is reported, never shown as chosen.
+class _ThemeTile extends ConsumerStatefulWidget {
+  const _ThemeTile();
+
+  @override
+  ConsumerState<_ThemeTile> createState() => _ThemeTileState();
+}
+
+class _ThemeTileState extends ConsumerState<_ThemeTile> {
+  final MenuController _menu = MenuController();
+
+  String _label(ThemeMode mode, AppLocalizations l10n) => switch (mode) {
+    ThemeMode.system => l10n.settingsThemeSystem,
+    ThemeMode.light => l10n.settingsThemeLight,
+    ThemeMode.dark => l10n.settingsThemeDark,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final selected = ref.watch(themeModeControllerProvider);
+
+    return MenuAnchor(
+      controller: _menu,
+      alignmentOffset: const Offset(0, 8),
+      menuChildren: <Widget>[
+        for (final mode in ThemeMode.values)
+          MenuItemButton(
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final refused = l10n.themeNotStored;
+              try {
+                await ref.read(themeModeControllerProvider.notifier).select(
+                  mode,
+                );
+              } catch (error) {
+                debugPrint('Appearance choice refused: $error');
+                messenger.showSnackBar(SnackBar(content: Text(refused)));
+              }
+            },
+            child: Text(_label(mode, l10n)),
+          ),
+      ],
+      child: ListTile(
+        leading: const Icon(Icons.brightness_6_outlined),
+        title: Text(l10n.settingsTheme),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(_label(selected, l10n)),
+            const Icon(Icons.arrow_drop_down),
+          ],
+        ),
+        onTap: _menu.open,
+      ),
+    );
+  }
 }
 
 /// The transfer pack (Stage 2): every record on this phone out as one JSON file,

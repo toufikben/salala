@@ -293,6 +293,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez le code actuel, puis choisissez-en un nouveau.';
 
   @override
+  String get settingsTheme => 'Apparence';
+
+  @override
+  String get settingsThemeSystem => 'Valeur du système';
+
+  @override
+  String get settingsThemeLight => 'Clair';
+
+  @override
+  String get settingsThemeDark => 'Sombre';
+
+  @override
+  String get themeNotStored =>
+      'Le téléphone n\'a pas pu enregistrer cette apparence.';
+
+  @override
   String get settingsLanguage => 'Langue';
 
   @override
