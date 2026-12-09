@@ -364,7 +364,20 @@ void main() {
     await tester.tap(find.text('Skip'));
     await _settleRealIo(tester);
     expect(find.byType(AnimalListScreen), findsOneWidget);
-    expect(find.text('Nala'), findsWidgets);
+    // The backup banner and the filter chips push the first card below the
+    // fold, and the lazy list does not build what it cannot show — scroll
+    // the card into existence before asking for it (run 48347428818).
+    Future<void> herdShows(String name) async {
+      await tester.scrollUntilVisible(
+        find.text(name),
+        240,
+        scrollable: _scrollableIn(AnimalListScreen).first,
+      );
+      await _settleRealIo(tester);
+      expect(find.text(name), findsWidgets);
+    }
+
+    await herdShows('Nala');
     await _shot('s1_herd');
 
     // Search narrows to nothing, then clearing brings the herd back.
@@ -374,7 +387,7 @@ void main() {
     expect(find.text('Atlas'), findsNothing);
     await tester.enterText(search, '');
     await _settleRealIo(tester);
-    expect(find.text('Nala'), findsWidgets);
+    await herdShows('Nala');
     await _shot('s1_search');
 
     // Create through the form a breeder actually uses.
