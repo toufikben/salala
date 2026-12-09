@@ -24,6 +24,7 @@ import '../../data/models/litter.dart';
 import '../../data/models/placement.dart';
 import '../../data/models/vet_visit.dart';
 import '../../services/finance_pdf.dart';
+import '../../services/pack_files.dart';
 import '../../services/pdf_layout.dart';
 import '../../services/trial.dart';
 import '../providers/app_providers.dart';
@@ -106,7 +107,7 @@ class KennelStatsScreen extends ConsumerWidget {
               placements: placements,
               visits: visits,
             ),
-            icon: const Icon(Icons.picture_as_file_outlined),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
             label: Text(l10n.financeReportButton),
           ),
           const SizedBox(height: 12),
@@ -138,6 +139,7 @@ Future<void> _openFinanceReport(
   final messenger = ScaffoldMessenger.of(context);
 
   if (!await ensurePro(context, ref, ProFeature.reports)) return;
+  if (!context.mounted) return;
 
   final years = availableFinanceYears(placements: placements, visits: visits);
   if (years.isEmpty) {
