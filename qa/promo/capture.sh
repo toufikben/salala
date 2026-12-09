@@ -32,13 +32,16 @@ find_xy() {
 # the state away. Wait until the named text is actually on screen.
 wait_text() {
   local target="$1"
-  for _ in $(seq 1 30); do
+  # Few dumps, well spaced: a dump every few seconds for minutes froze the
+  # launcher outright on swiftshader (run 48398389346's ANR dialog), which
+  # then owned the screen the journey needed.
+  for _ in $(seq 1 15); do
     dump
     if [ -n "$(find_xy "$target")" ]; then
       echo "on screen: $target"
       return 0
     fi
-    sleep 2
+    sleep 4
   done
   echo "TIMEOUT waiting for: $target; texts: $(find_xy --list)"
   return 1
@@ -91,20 +94,10 @@ back() {
 adb shell pm clear com.toufikben.ledger
 # The first launch asks for notification permission and the system dialog
 # then owns the screen (run 48388275526: every tap missed behind it). Grant
-# up front on this throwaway emulator; the dialog loop below is the belt to
-# that brace if the grant races the first frame.
+# up front on this throwaway emulator — that alone keeps the dialog away.
 adb shell pm grant com.toufikben.ledger android.permission.POST_NOTIFICATIONS
 adb shell am start -n com.toufikben.ledger/.MainActivity
-sleep 4
-
-for _ in $(seq 1 20); do
-  dump
-  if [ -n "$(find_xy 'Allow')" ] && [ -z "$(find_xy 'One record per animal')" ]; then
-    tap_text "Allow" && break
-  fi
-  [ -n "$(find_xy 'One record per animal')" ] && break
-  sleep 2
-done
+sleep 12
 
 wait_text "One record per animal"
 shot 01_onboarding
@@ -129,9 +122,12 @@ swipe_up
 shot 05_detail_scroll
 back
 
-# The calendar, from the herd's own toolbar.
-tap_text "Calendar" && shot 06_calendar
-back
+# The calendar, from the herd's own toolbar. Back only on success: a failed
+# tap followed by Back would leave the app entirely and strand the rest.
+if tap_text "Calendar"; then
+  shot 06_calendar
+  back
+fi
 
 # The other three destinations.
 tap_text "Litters" && shot 07_litters
