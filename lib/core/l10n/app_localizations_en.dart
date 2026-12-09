@@ -317,6 +317,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitMapsFailed => 'No maps app answered on this phone.';
 
   @override
+  String get herdFilterBreeding => 'Breeding only';
+
+  @override
   String get herdFilterAll => 'All';
 
   @override

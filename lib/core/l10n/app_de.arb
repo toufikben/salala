@@ -90,6 +90,7 @@
   "visitLocation": "Ort",
   "visitOpenInMaps": "In Karten öffnen",
   "visitMapsFailed": "Keine Karten-App hat geantwortet.",
+  "herdFilterBreeding": "Nur Zucht",
   "herdFilterAll": "Alle",
   "herdSpeciesDogs": "Hunde",
   "herdSpeciesCats": "Katzen",

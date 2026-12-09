@@ -319,6 +319,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get visitMapsFailed => 'Geen kaart-app antwoordde.';
 
   @override
+  String get herdFilterBreeding => 'Alleen fok';
+
+  @override
   String get herdFilterAll => 'Alle';
 
   @override

@@ -284,7 +284,10 @@ class _AnimalListScreenState extends ConsumerState<AnimalListScreen> {
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(l10n.homeBreedingStock),
+                      // Not homeBreedingStock: that words the section header
+                      // below, and a chip wearing the same sentence would
+                      // read as a second header rather than a narrowing.
+                      label: Text(l10n.herdFilterBreeding),
                       selected: _breedingOnly,
                       onSelected: (value) =>
                           setState(() => _breedingOnly = value),

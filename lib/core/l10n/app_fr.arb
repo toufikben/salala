@@ -123,6 +123,7 @@
   "visitLocation": "Lieu",
   "visitOpenInMaps": "Ouvrir dans Maps",
   "visitMapsFailed": "Aucune application de cartes n'a répondu.",
+  "herdFilterBreeding": "Reproduction uniquement",
   "herdFilterAll": "Tous",
   "herdSpeciesDogs": "Chiens",
   "herdSpeciesCats": "Chats",

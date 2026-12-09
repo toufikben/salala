@@ -319,6 +319,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get visitMapsFailed => 'لم يرد أي تطبيق خرائط على هذا الهاتف.';
 
   @override
+  String get herdFilterBreeding => 'التربية فقط';
+
+  @override
   String get herdFilterAll => 'الكل';
 
   @override

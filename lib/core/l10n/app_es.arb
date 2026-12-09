@@ -90,6 +90,7 @@
   "visitLocation": "Ubicación",
   "visitOpenInMaps": "Abrir en Mapas",
   "visitMapsFailed": "Ninguna aplicación de mapas respondió.",
+  "herdFilterBreeding": "Solo cría",
   "herdFilterAll": "Todos",
   "herdSpeciesDogs": "Perros",
   "herdSpeciesCats": "Gatos",

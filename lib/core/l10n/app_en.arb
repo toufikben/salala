@@ -185,6 +185,7 @@
   "visitLocation": "Location",
   "visitOpenInMaps": "Open in Maps",
   "visitMapsFailed": "No maps app answered on this phone.",
+  "herdFilterBreeding": "Breeding only",
   "herdFilterAll": "All",
   "herdSpeciesDogs": "Dogs",
   "herdSpeciesCats": "Cats",

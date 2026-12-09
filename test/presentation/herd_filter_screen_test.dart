@@ -27,10 +27,21 @@ List<String> cardNames(WidgetTester tester) => tester
     .map((card) => card.animal.name)
     .toList();
 
+/// A phone-sized surface: the default 800x600 window leaves the third card
+/// unbuilt in the lazy list, and an unbuilt card is indistinguishable from a
+/// filtered-out one — which is how this suite first read its own failure.
+void _usePhoneViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.625;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
   WidgetController.hitTestWarningShouldBeFatal = true;
 
   testWidgets('species and breeding chips narrow the herd', (tester) async {
+    _usePhoneViewport(tester);
     await pumpApp(
       tester,
       seed: <Animal>[
@@ -49,12 +60,13 @@ void main() {
     await settleRealIo(tester);
     expect(find.text('Milo'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Breeding stock'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Breeding only'));
     await settleRealIo(tester);
     expect(cardNames(tester), <String>['Nala']);
   });
 
   testWidgets('the sort menu orders the cards by name', (tester) async {
+    _usePhoneViewport(tester);
     await pumpApp(
       tester,
       seed: <Animal>[

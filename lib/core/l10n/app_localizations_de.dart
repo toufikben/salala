@@ -321,6 +321,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get visitMapsFailed => 'Keine Karten-App hat geantwortet.';
 
   @override
+  String get herdFilterBreeding => 'Nur Zucht';
+
+  @override
   String get herdFilterAll => 'Alle';
 
   @override

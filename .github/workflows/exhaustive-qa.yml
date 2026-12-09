@@ -87,6 +87,18 @@ jobs:
           echo "exit: $(cat qa-artifacts/widget-exit.txt 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
           echo "Evidence: release qa-latest, asset qa-widgets.zip" >> "$GITHUB_STEP_SUMMARY"
 
+      # The Test step continues on error so its evidence always publishes;
+      # without this the job would report success over failing tests (it did,
+      # run 48343698531: five failures under a green job).
+      - name: Fail when tests failed
+        if: always()
+        run: |
+          code=$(sed -n 's/^exit=//p' qa-artifacts/widget-exit.txt 2>/dev/null || true)
+          if [ -n "$code" ] && [ "$code" != "0" ]; then
+            echo "widget tests exited $code" >&2
+            exit 1
+          fi
+
   android-emulator:
     name: Android emulator journey
     runs-on: ubuntu-latest

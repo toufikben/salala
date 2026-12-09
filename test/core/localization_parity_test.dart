@@ -104,6 +104,8 @@ void main() {
       // "in {days}" is the German phrase and the English one, and the
       // placeholder carries the only part that could differ.
       'birthdayIn',
+      // "Name" is the German word for the sort key as well as the English one.
+      'herdSortName',
     },
     'es': <String>{
       'appTitle',

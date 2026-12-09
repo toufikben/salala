@@ -320,6 +320,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get visitMapsFailed => 'Aucune application de cartes n\'a répondu.';
 
   @override
+  String get herdFilterBreeding => 'Reproduction uniquement';
+
+  @override
   String get herdFilterAll => 'Tous';
 
   @override

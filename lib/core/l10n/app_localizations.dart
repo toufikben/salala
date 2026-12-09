@@ -662,6 +662,12 @@ abstract class AppLocalizations {
   /// **'No maps app answered on this phone.'**
   String get visitMapsFailed;
 
+  /// No description provided for @herdFilterBreeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Breeding only'**
+  String get herdFilterBreeding;
+
   /// No description provided for @herdFilterAll.
   ///
   /// In en, this message translates to:

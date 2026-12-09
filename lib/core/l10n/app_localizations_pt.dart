@@ -319,6 +319,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get visitMapsFailed => 'Nenhuma aplicação de mapas respondeu.';
 
   @override
+  String get herdFilterBreeding => 'Só reprodução';
+
+  @override
   String get herdFilterAll => 'Todos';
 
   @override
