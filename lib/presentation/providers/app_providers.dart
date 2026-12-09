@@ -1,4 +1,6 @@
-import 'package:flutter/widgets.dart';
+// Material, not widgets: ThemeMode (the appearance controller below) lives
+// in material/app.dart, and this file had never needed it until now.
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 
