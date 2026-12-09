@@ -89,8 +89,22 @@ back() {
 }
 
 adb shell pm clear com.toufikben.ledger
+# The first launch asks for notification permission and the system dialog
+# then owns the screen (run 48388275526: every tap missed behind it). Grant
+# up front on this throwaway emulator; the dialog loop below is the belt to
+# that brace if the grant races the first frame.
+adb shell pm grant com.toufikben.ledger android.permission.POST_NOTIFICATIONS
 adb shell am start -n com.toufikben.ledger/.MainActivity
 sleep 4
+
+for _ in $(seq 1 20); do
+  dump
+  if [ -n "$(find_xy 'Allow')" ] && [ -z "$(find_xy 'One record per animal')" ]; then
+    tap_text "Allow" && break
+  fi
+  [ -n "$(find_xy 'One record per animal')" ] && break
+  sleep 2
+done
 
 wait_text "One record per animal"
 shot 01_onboarding
