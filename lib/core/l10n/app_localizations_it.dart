@@ -302,6 +302,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get listNoMatches => 'Nulla corrisponde a questa ricerca.';
 
   @override
+  String get settingsBiometric => 'Sblocco con impronta';
+
+  @override
+  String get settingsBiometricBody =>
+      'Offri l\'impronta di questo telefono sulla schermata di blocco';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'Nessuna impronta è registrata su questo telefono';
+
+  @override
+  String get unlockWithBiometric => 'Sblocca con impronta';
+
+  @override
+  String get unlockWithBiometricReason => 'Sblocca Companion';
+
+  @override
+  String get biometricNotStored =>
+      'Il telefono non ha potuto salvare questa scelta.';
+
+  @override
   String get backupBannerNever =>
       'Nessun backup è ancora uscito da questo telefono';
 

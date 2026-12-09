@@ -301,6 +301,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get listNoMatches => 'Niets komt overeen met deze zoekopdracht.';
 
   @override
+  String get settingsBiometric => 'Vingerafdruk';
+
+  @override
+  String get settingsBiometricBody =>
+      'Bied de vingerafdruk van deze telefoon aan op het vergrendelscherm';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'Er is geen vingerafdruk geregistreerd op deze telefoon';
+
+  @override
+  String get unlockWithBiometric => 'Ontgrendel met vingerafdruk';
+
+  @override
+  String get unlockWithBiometricReason => 'Ontgrendel Companion';
+
+  @override
+  String get biometricNotStored => 'De telefoon kon deze keuze niet opslaan.';
+
+  @override
   String get backupBannerNever =>
       'Er is nog geen back-up van deze telefoon gegaan';
 

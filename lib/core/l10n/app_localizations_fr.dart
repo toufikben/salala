@@ -302,6 +302,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listNoMatches => 'Rien ne correspond à cette recherche.';
 
   @override
+  String get settingsBiometric => 'Déverrouillage par empreinte';
+
+  @override
+  String get settingsBiometricBody =>
+      'Proposer l\'empreinte de ce téléphone sur l\'écran de verrouillage';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'Aucune empreinte n\'est enregistrée sur ce téléphone';
+
+  @override
+  String get unlockWithBiometric => 'Déverrouiller par empreinte';
+
+  @override
+  String get unlockWithBiometricReason => 'Déverrouiller Companion';
+
+  @override
+  String get biometricNotStored =>
+      'Le téléphone n\'a pas pu enregistrer ce choix.';
+
+  @override
   String get backupBannerNever =>
       'Aucune sauvegarde n\'a encore quitté ce téléphone';
 

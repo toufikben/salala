@@ -100,10 +100,40 @@ class _PinGateScreenState extends ConsumerState<PinGateScreen> {
     _startCountdown(wait.inSeconds);
   }
 
+  /// The fingerprint prompt's answer, tried the same door as a right PIN.
+  ///
+  /// A refusal (wrong finger, cancelled sheet) simply returns to the field:
+  /// the prompt is the system's, it already said no out loud, and repeating
+  /// the refusal in a snackbar would only shout over the PIN box.
+  Future<void> _authenticateBiometric() async {
+    if (_busy || _retryIn > 0) return;
+    final reason = AppLocalizations.of(context).unlockWithBiometricReason;
+    setState(() => _busy = true);
+    var accepted = false;
+    try {
+      accepted = await ref
+          .read(biometricServiceProvider)
+          .authenticate(reason);
+    } catch (error) {
+      debugPrint('Biometric unlock failed: $error');
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (accepted) {
+      ref.read(lockGateProvider.notifier).unlock();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // The offer exists only when the breeder turned it on AND this phone has
+    // an enrolled fingerprint to offer — either half missing and the gate is
+    // the PIN box alone, exactly as it was before biometrics existed.
+    final biometricOffer =
+        (ref.watch(biometricEnabledProvider).value ?? false) &&
+        (ref.watch(biometricAvailableProvider).value ?? false);
 
     return Scaffold(
       body: SafeArea(
@@ -152,6 +182,16 @@ class _PinGateScreenState extends ConsumerState<PinGateScreen> {
                         )
                       : Text(l10n.lockUnlock),
                 ),
+                if (biometricOffer) ...<Widget>[
+                  const SizedBox(height: 12),
+                  FilledButton.tonalIcon(
+                    onPressed: _busy || _retryIn > 0
+                        ? null
+                        : _authenticateBiometric,
+                    icon: const Icon(Icons.fingerprint),
+                    label: Text(l10n.unlockWithBiometric),
+                  ),
+                ],
               ],
             ),
           ),

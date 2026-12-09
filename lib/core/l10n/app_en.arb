@@ -173,6 +173,12 @@
   "buyersSearchHint": "Search by name, phone or email",
   "littersSearchHint": "Search by litter, dam or sire",
   "listNoMatches": "Nothing matches this search.",
+  "settingsBiometric": "Fingerprint unlock",
+  "settingsBiometricBody": "Offer this phone's fingerprint on the lock screen",
+  "settingsBiometricUnavailable": "No fingerprint is enrolled on this phone",
+  "unlockWithBiometric": "Unlock with fingerprint",
+  "unlockWithBiometricReason": "Unlock Companion",
+  "biometricNotStored": "The phone would not keep this choice.",
   "backupBannerNever": "No backup has left this phone yet",
   "backupBannerStale": "{days} days since your last backup",
   "@backupBannerStale": {

@@ -68,6 +68,13 @@ class SettingKeys {
   /// theme stays because the next reader is the same eyes on a different yard.
   static const String themeMode = 'theme_mode';
 
+  /// Whether the lock screen offers this phone's fingerprint: `1` or absent.
+  ///
+  /// Device-only like the theme, and for a stronger reason: a fingerprint
+  /// belongs to one phone and one hand, so a restored pack must never switch
+  /// the offer on for a phone whose keeper has not asked for it.
+  static const String biometricEnabled = 'biometric_enabled';
+
   /// When a pack last left this phone, in unix milliseconds.
   ///
   /// Kept beside the export button rather than in the pack itself: the question

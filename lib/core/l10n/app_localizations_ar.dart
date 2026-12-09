@@ -302,6 +302,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listNoMatches => 'لا شيء يطابق هذا البحث.';
 
   @override
+  String get settingsBiometric => 'فتح البصمة';
+
+  @override
+  String get settingsBiometricBody => 'اعرض بصمة هذا الهاتف في شاشة القفل';
+
+  @override
+  String get settingsBiometricUnavailable => 'لا توجد بصمة مسجلة في هذا الهاتف';
+
+  @override
+  String get unlockWithBiometric => 'افتح بالبصمة';
+
+  @override
+  String get unlockWithBiometricReason => 'افتح Companion';
+
+  @override
+  String get biometricNotStored => 'تعذّر حفظ هذا الاختيار على الهاتف.';
+
+  @override
   String get backupBannerNever => 'لم يخرج أي نسخ احتياطي من هذا الهاتف بعد';
 
   @override

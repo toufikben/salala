@@ -9,6 +9,7 @@ import '../../data/db/settings_dao.dart';
 import '../../data/models/animal.dart';
 import '../../data/models/litter.dart';
 import '../../services/app_lock_service.dart';
+import '../../services/biometric_service.dart';
 import '../../services/contract_files.dart';
 import '../../services/pack_files.dart';
 import '../../services/photo_files.dart';
@@ -70,6 +71,34 @@ final lastBackupProvider = FutureProvider.autoDispose<DateTime?>((ref) async {
 });
 
 final appLockProvider = Provider<AppLockService>((ref) => AppLockService());
+
+/// The phone's fingerprint seam. Overridden in tests with a fake, because no
+/// test runner has a sensor — and the lock screen's offer must be provable
+/// without one.
+final biometricServiceProvider = Provider<BiometricService>(
+  (ref) => BiometricService(),
+);
+
+/// Whether the breeder turned the fingerprint offer on. The row is written
+/// before this is read back, so the switch never wears a choice the phone
+/// refused to keep.
+final biometricEnabledProvider = FutureProvider.autoDispose<bool>((
+  ref,
+) async {
+  final raw = await ref
+      .read(settingsDaoProvider)
+      .read(SettingKeys.biometricEnabled);
+  return raw == '1';
+});
+
+/// Whether the lock screen may offer the prompt at all: a sensor this phone
+/// can use, with at least one fingerprint enrolled on it.
+final biometricAvailableProvider = FutureProvider.autoDispose<bool>((
+  ref,
+) async {
+  final service = ref.read(biometricServiceProvider);
+  return await service.isAvailable() && await service.hasEnrolled();
+});
 
 /// The share sheet and the file picker. Tests hand in a recorder, because the
 /// real one talks to Android.

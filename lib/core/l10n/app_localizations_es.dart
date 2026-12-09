@@ -302,6 +302,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listNoMatches => 'Nada coincide con esta búsqueda.';
 
   @override
+  String get settingsBiometric => 'Desbloqueo con huella';
+
+  @override
+  String get settingsBiometricBody =>
+      'Ofrecer la huella de este teléfono en la pantalla de bloqueo';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'No hay ninguna huella registrada en este teléfono';
+
+  @override
+  String get unlockWithBiometric => 'Desbloquear con huella';
+
+  @override
+  String get unlockWithBiometricReason => 'Desbloquear Companion';
+
+  @override
+  String get biometricNotStored => 'El teléfono no pudo guardar esta elección.';
+
+  @override
   String get backupBannerNever =>
       'Aún no ha salido ninguna copia de este teléfono';
 

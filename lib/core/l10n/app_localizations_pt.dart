@@ -302,6 +302,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get listNoMatches => 'Nada corresponde a esta pesquisa.';
 
   @override
+  String get settingsBiometric => 'Impressão digital';
+
+  @override
+  String get settingsBiometricBody =>
+      'Oferecer a impressão digital deste telemóvel no ecrã de bloqueio';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'Nenhuma impressão digital está registada neste telemóvel';
+
+  @override
+  String get unlockWithBiometric => 'Desbloquear com impressão digital';
+
+  @override
+  String get unlockWithBiometricReason => 'Desbloquear o Companion';
+
+  @override
+  String get biometricNotStored =>
+      'O telemóvel não conseguiu guardar esta escolha.';
+
+  @override
   String get backupBannerNever => 'Nenhuma cópia saiu ainda deste telemóvel';
 
   @override

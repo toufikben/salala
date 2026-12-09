@@ -632,6 +632,42 @@ abstract class AppLocalizations {
   /// **'Nothing matches this search.'**
   String get listNoMatches;
 
+  /// No description provided for @settingsBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint unlock'**
+  String get settingsBiometric;
+
+  /// No description provided for @settingsBiometricBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer this phone\'s fingerprint on the lock screen'**
+  String get settingsBiometricBody;
+
+  /// No description provided for @settingsBiometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint is enrolled on this phone'**
+  String get settingsBiometricUnavailable;
+
+  /// No description provided for @unlockWithBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint'**
+  String get unlockWithBiometric;
+
+  /// No description provided for @unlockWithBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Companion'**
+  String get unlockWithBiometricReason;
+
+  /// No description provided for @biometricNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone would not keep this choice.'**
+  String get biometricNotStored;
+
   /// No description provided for @backupBannerNever.
   ///
   /// In en, this message translates to:

@@ -39,6 +39,7 @@ class SettingsScreen extends ConsumerWidget {
         children: <Widget>[
           const _AppLockTile(),
           const _ChangePinTile(),
+          const _BiometricTile(),
           const _LanguageTile(),
           const _ThemeTile(),
           const Divider(height: 32),
@@ -110,6 +111,54 @@ class _AppLockTile extends ConsumerWidget {
         }
         ref.read(hasPinProvider.notifier).set(enable);
       },
+    );
+  }
+}
+
+/// The fingerprint offer on the lock screen, only once a PIN exists.
+///
+/// Shown disabled — with the reason in its subtitle — on a phone with no
+/// enrolled fingerprint, because a switch that silently does nothing reads as
+/// broken. The write lands before the switch moves, the language rule again:
+/// a refused row leaves the switch where it was, with a sentence saying why.
+class _BiometricTile extends ConsumerWidget {
+  const _BiometricTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    if (!ref.watch(hasPinProvider)) return const SizedBox.shrink();
+
+    final enabled = ref.watch(biometricEnabledProvider).value ?? false;
+    final available = ref.watch(biometricAvailableProvider).value ?? false;
+
+    return SwitchListTile(
+      secondary: const Icon(Icons.fingerprint),
+      title: Text(l10n.settingsBiometric),
+      subtitle: Text(
+        available ? l10n.settingsBiometricBody : l10n.settingsBiometricUnavailable,
+      ),
+      value: enabled,
+      onChanged: available
+          ? (value) async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                await ref
+                    .read(settingsDaoProvider)
+                    .write(
+                      SettingKeys.biometricEnabled,
+                      value ? '1' : '0',
+                    );
+              } catch (error) {
+                debugPrint('Fingerprint choice refused: $error');
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.biometricNotStored)),
+                );
+                return;
+              }
+              ref.invalidate(biometricEnabledProvider);
+            }
+          : null,
     );
   }
 }

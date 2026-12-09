@@ -29,6 +29,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'fake_biometric_service.dart';
 import 'fake_notification_writer.dart';
 import 'fake_contract_files.dart';
 import 'fake_pack_files.dart';
@@ -224,6 +225,9 @@ Future<FakeSecureStorage> pumpApp(
   // The store's review card, which no test runner has. A recorder in its place
   // is what lets the rating row be proved to call it and to answer a refusal.
   FakeReviewService? review,
+  // The fingerprint prompt. Defaulted to a phone with no sensor, which is
+  // what every screen before biometrics was written against.
+  FakeBiometricService? biometric,
   List<Animal> seed = const <Animal>[],
   List<Vaccination> seedVaccinations = const <Vaccination>[],
   List<WeightEntry> seedWeights = const <WeightEntry>[],
@@ -356,6 +360,9 @@ Future<FakeSecureStorage> pumpApp(
           (ref) async => parseRules(rulesSource),
         ),
         appLockProvider.overrideWithValue(AppLockService(storage: storage)),
+        biometricServiceProvider.overrideWithValue(
+          biometric ?? FakeBiometricService(),
+        ),
         hasPinProvider.overrideWith(() => SeededHasPin(hasPin)),
         reminderSchedulerProvider.overrideWithValue(scheduler),
         if (packFiles != null) packFilesProvider.overrideWithValue(packFiles),

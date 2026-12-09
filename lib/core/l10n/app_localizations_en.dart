@@ -300,6 +300,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listNoMatches => 'Nothing matches this search.';
 
   @override
+  String get settingsBiometric => 'Fingerprint unlock';
+
+  @override
+  String get settingsBiometricBody =>
+      'Offer this phone\'s fingerprint on the lock screen';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'No fingerprint is enrolled on this phone';
+
+  @override
+  String get unlockWithBiometric => 'Unlock with fingerprint';
+
+  @override
+  String get unlockWithBiometricReason => 'Unlock Companion';
+
+  @override
+  String get biometricNotStored => 'The phone would not keep this choice.';
+
+  @override
   String get backupBannerNever => 'No backup has left this phone yet';
 
   @override

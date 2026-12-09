@@ -12,6 +12,9 @@
          declared it, which is the whole reason the Products page asked for a
          new upload. -->
     <uses-permission android:name="com.android.vending.BILLING"/>
+    <!-- The lock screen's fingerprint offer (local_auth). Declared here
+         because the plugin's own manifest no longer merges it in either. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="Companion"
         android:name="${applicationName}"

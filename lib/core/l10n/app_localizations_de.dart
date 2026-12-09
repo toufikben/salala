@@ -303,6 +303,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get listNoMatches => 'Nichts entspricht dieser Suche.';
 
   @override
+  String get settingsBiometric => 'Fingerabdruck';
+
+  @override
+  String get settingsBiometricBody =>
+      'Fingerabdruck dieses Telefons auf dem Sperrbildschirm anbieten';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'Kein Fingerabdruck ist auf diesem Telefon hinterlegt';
+
+  @override
+  String get unlockWithBiometric => 'Mit Fingerabdruck entsperren';
+
+  @override
+  String get unlockWithBiometricReason => 'Companion entsperren';
+
+  @override
+  String get biometricNotStored =>
+      'Das Telefon konnte diese Auswahl nicht speichern.';
+
+  @override
   String get backupBannerNever =>
       'Von diesem Telefon ist noch kein Backup gegangen';
 
