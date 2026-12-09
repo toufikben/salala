@@ -82,6 +82,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Drives the real app on the CI emulator (exhaustive-qa workflow). Declared
+  # here rather than borrowed transitively because integration_test/ imports it.
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   # Only the tests use this. The platform interface is what `InAppPurchase`
   # delegates to, so swapping its instance is the one way to drive the real

@@ -1,0 +1,234 @@
+name: Exhaustive QA (emulator + Chrome DevTools)
+
+# Button-by-button inspection on GitHub-hosted machines: the full widget suite
+# (logic per control), a real Android emulator driven by integration_test
+# (reachability + primary action + cross-feature chains, with screenshots),
+# and headless Chrome over the DevTools protocol (pure-logic tests on the
+# chrome platform + a CDP probe of the web build). Manual and weekly only:
+# the emulator job is the expensive one.
+#
+# Evidence lands on the rolling `qa-latest` release (one zip per job), the
+# same pattern flutter-ci.yml uses for APKs, because this account's Actions
+# artifact storage is capped and shared across repositories. The coverage
+# ledger is qa/00-coverage-ledger.md; its statuses are updated from the run
+# artifacts, never from memory.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  widget-suite:
+    name: Widget suite + coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos integration_test test lib
+
+      - name: Test (machine-readable)
+        continue-on-error: true
+        run: |
+          mkdir -p qa-artifacts
+          flutter test -j 1 --dart-define=use_arabic=true --coverage \
+            --machine 2>&1 | tee qa-artifacts/widget-tests.jsonl
+          echo "exit=${PIPESTATUS[0]}" >> qa-artifacts/widget-exit.txt
+
+      - name: Publish evidence bundle
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts
+          zip -r qa-artifacts/qa-widgets.zip qa-artifacts coverage \
+            qa/00-coverage-ledger.md || true
+          gh release create qa-latest --prerelease --title "Exhaustive QA evidence" \
+            --notes "Rolling evidence from the Exhaustive QA workflow (widget suite, emulator journey, Chrome DevTools probe). One zip per job; --clobber keeps one copy of each." \
+            || true
+          gh release upload qa-latest qa-artifacts/qa-widgets.zip --clobber
+          echo "### Widget suite" >> "$GITHUB_STEP_SUMMARY"
+          echo "exit: $(cat qa-artifacts/widget-exit.txt 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Evidence: release qa-latest, asset qa-widgets.zip" >> "$GITHUB_STEP_SUMMARY"
+
+  android-emulator:
+    name: Android emulator journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Emulator journey (integration_test)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            set +e
+            mkdir -p qa-artifacts/screenshots
+            flutter devices
+            flutter test integration_test/exhaustive_qa_test.dart \
+              --dart-define=use_arabic=true --dart-define=SALALA_BUILD_TAG=${GITHUB_SHA::7} \
+              -r expanded 2>&1 | tee qa-artifacts/emulator-test.log
+            echo "${PIPESTATUS[0]}" > qa-artifacts/emulator-exit.txt
+            # Screenshots the binding saved on-device, logcat, and a final UI
+            # dump: evidence even when a step above failed.
+            for d in /sdcard/Android/data/com.toufikben.ledger/files/screenshots \
+                     /sdcard/Android/data/com.toufikben.ledger.debug/files/screenshots \
+                     /storage/emulated/0/Android/data/com.toufikben.ledger/files/screenshots; do
+              adb pull "$d" qa-artifacts/screenshots/ 2>/dev/null || true
+            done
+            adb shell ls -R /sdcard/Android/data/com.toufikben.ledger/ > qa-artifacts/device-files.txt 2>&1 || true
+            adb logcat -d > qa-artifacts/logcat.txt 2>&1 || true
+            adb shell uiautomator dump /sdcard/qa-final-ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/qa-final-ui.xml qa-artifacts/final-ui.xml >/dev/null 2>&1 || true
+            adb exec-out screencap -p > qa-artifacts/screenshots/final-screen.png 2>/dev/null || true
+            exit "$(cat qa-artifacts/emulator-exit.txt)"
+
+      - name: Publish evidence bundle
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts
+          zip -r qa-artifacts/qa-emulator.zip qa-artifacts \
+            qa/00-coverage-ledger.md || true
+          gh release create qa-latest --prerelease --title "Exhaustive QA evidence" \
+            --notes "Rolling evidence from the Exhaustive QA workflow (widget suite, emulator journey, Chrome DevTools probe). One zip per job; --clobber keeps one copy of each." \
+            || true
+          gh release upload qa-latest qa-artifacts/qa-emulator.zip --clobber
+          echo "### Android emulator journey" >> "$GITHUB_STEP_SUMMARY"
+          echo "exit: $(cat qa-artifacts/emulator-exit.txt 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
+          grep -h "QA_SCREENSHOT" qa-artifacts/emulator-test.log 2>/dev/null | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          echo "Evidence: release qa-latest, asset qa-emulator.zip" >> "$GITHUB_STEP_SUMMARY"
+
+  chrome-devtools:
+    name: Chrome DevTools (CDP + chrome-platform tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Pure-logic tests on the Chrome platform
+        # test/core files with no dart:io / File / ffi dependency: they compile
+        # for web and run in a real headless Chrome via the DevTools protocol.
+        # The rest of the suite needs the desktop runner (see the ledger).
+        run: |
+          mkdir -p qa-artifacts/chrome
+          flutter test --platform chrome \
+            test/core/weight_test.dart \
+            test/core/money_test.dart \
+            test/core/gestation_test.dart \
+            test/core/heat_cycle_test.dart \
+            test/core/date_utils_test.dart \
+            test/core/growth_axis_test.dart \
+            test/core/agenda_test.dart \
+            test/core/reminders_test.dart \
+            2>&1 | tee qa-artifacts/chrome/chrome-platform-tests.log
+          echo "${PIPESTATUS[0]}" > qa-artifacts/chrome/chrome-platform-exit.txt
+
+      - name: Build web
+        id: webbuild
+        continue-on-error: true
+        run: |
+          mkdir -p qa-artifacts/chrome
+          flutter build web --dart-define=use_arabic=true \
+            2>&1 | tee qa-artifacts/chrome/web-build.log
+          echo "outcome=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: CDP probe of the web build
+        if: steps.webbuild.outputs.outcome == '0'
+        continue-on-error: true
+        run: |
+          python3 -m http.server 8931 -d build/web >/dev/null 2>&1 &
+          sleep 2
+          node qa/chrome_devtools_probe.mjs \
+            --url http://127.0.0.1:8931/ \
+            --out qa-artifacts/chrome \
+            2>&1 | tee qa-artifacts/chrome/probe.log
+
+      - name: Publish evidence bundle
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts
+          zip -r qa-artifacts/qa-chrome.zip qa-artifacts \
+            qa/00-coverage-ledger.md qa/chrome_devtools_probe.mjs || true
+          gh release create qa-latest --prerelease --title "Exhaustive QA evidence" \
+            --notes "Rolling evidence from the Exhaustive QA workflow (widget suite, emulator journey, Chrome DevTools probe). One zip per job; --clobber keeps one copy of each." \
+            || true
+          gh release upload qa-latest qa-artifacts/qa-chrome.zip --clobber
+          echo "### Chrome DevTools" >> "$GITHUB_STEP_SUMMARY"
+          echo "chrome-platform tests exit: $(cat qa-artifacts/chrome/chrome-platform-exit.txt 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
+          echo "web build exit: ${{ steps.webbuild.outputs.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Evidence: release qa-latest, asset qa-chrome.zip (chrome-report.json, chrome.png)" >> "$GITHUB_STEP_SUMMARY"
