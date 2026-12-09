@@ -26,7 +26,7 @@ screen/control group to the harness that proves it in CI:
 | S6 | Buyers | list, new-buyer (empty + FAB), edit dialog, delete dialog, linked animals | buyer_list_screen | t3: create buyer → listed | — | ✅ |
 | S7 | Kennel stats | stat groups, currency row, footer | kennel_stats (core) | t4: screen opens + screenshot | — | ✅ |
 | S8 | Settings | app-lock tile, change-PIN entry, language menu (8 locales + system), export pack, import pack, CSV ×4, last-backup line, trial/Pro tile, build tag, offline note, onboarding replay, help, rate, what's new, stats, share, about, privacy, terms, licences | settings_pack, settings_csv, pages, pro_gate | t4: every row opens; language EN→AR→EN | — | ✅ |
-| S9 | PIN lock | keypad, wrong PIN, attempts, lockout timer, unlock | lock_screen | — (widget only; gap listed below) | — | ☐ |
+| S9 | PIN lock | keypad, wrong PIN, attempts, lockout timer, unlock | lock_screen | — (widget only; gap listed below) | — | ⚠️ |
 | S10 | Onboarding | slides ×8, skip, next, start | pages (onboarding) | t1: skip → herd | — | ✅ |
 | S11 | Static pages | about (+licences page), privacy, terms, help ×8 expanders, what's new | pages_test | t4: each opens, licences page, help Q1 expands | — | ✅ |
 | S12 | Record dialogs/forms | vaccination, weight, health test, vet visit, symptom, placement/handover, buyer, bulk vaccination, PIN set/change — fields, date pickers, validation, save-refusal, delete-refusal | animal_detail, litter, buyer, lock tests | t2/t3 primary paths | — | ☐ |
@@ -86,6 +86,19 @@ screen/control group to the harness that proves it in CI:
 | 48301370469 | 4b3c0f4 | ✅ | ✅ T2/T3/T4 pass on emulator; ❌ T1 Save below fold under IME (y=1140 > 914) | ✅ | `qa-emulator.zip`: emulator-test.log, logcat.txt, final-ui.xml, final-screen.png |
 | 48329185699 try 1 | de4045f | ✅ | ❌ ENVIRONMENT — `Failed to start Dart Development Service` after install; tests never started | ✅ | job log |
 | 48329185699 rerun (--failed) | de4045f | ✅ (from try 1) | ✅ **+4 All tests passed** — T1 (IME-aware Save), T2, T3, T4 | ✅ | `qa-emulator.zip`: emulator-test.log (+4), logcat.txt, final-ui.xml, final-screen.png |
+| 48341971384 / 48343698531 | 2f968af+c3a3ff2 (B1+B2) | ⚠️ job green, exit=1, 5 hidden fails (chip label collision, lazy cards, de parity) | ❌ ENVIRONMENT (Gradle network) then ✅ | ✅ |
+| 48347428818 | e8a3822 | ❌ analyze (unused import) | ❌ T1 lazy card under banner+chips | ✅ |
+| 48350951690 | 40f767d (D+E) | ❌ 10 layout fails from banner+chips growth | ✅ +4 | ✅ |
+| 48354687209 | 21eafd1 | ❌ 3 fails (harness backup row vs 3 tests) | ❌ T1 Save tap in settling scrollable | ✅ |
+| 48359104856 | 515e987 | ✅ **824 tests, 0 failures** | ✅ **+4 All tests passed** | ✅ |
+
+## Final state at 48359104856 (515e987)
+
+Batches A–E are implemented and verified by this run: manual appearance +
+2026 rebrand, herd filters/sort/status, buyer+litter search, stale-backup
+banner + vet-visit location (schema v4, external maps handoff), fingerprint
+lock offer, monthly calendar. The widget job now fails when tests fail, so
+green means green.
 
 ## Coverage at 48329185699 (de4045f)
 
