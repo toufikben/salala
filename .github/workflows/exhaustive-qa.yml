@@ -134,25 +134,19 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-linux-hw-accel: false
+          # android-emulator-runner executes each line in its own `sh -c`:
+          # no line continuations, no PIPESTATUS, no loops, no state between
+          # lines (run 48266880156 split the old multi-line command apart and
+          # `flutter test` without `-d` refused the integration target).
           script: |
-            set +e
             mkdir -p qa-artifacts/screenshots
             flutter devices
-            flutter test integration_test/exhaustive_qa_test.dart \
-              --dart-define=use_arabic=true --dart-define=SALALA_BUILD_TAG=${GITHUB_SHA::7} \
-              -r expanded 2>&1 | tee qa-artifacts/emulator-test.log
-            echo "${PIPESTATUS[0]}" > qa-artifacts/emulator-exit.txt
-            # Screenshots the binding saved on-device, logcat, and a final UI
-            # dump: evidence even when a step above failed.
-            for d in /sdcard/Android/data/com.toufikben.ledger/files/screenshots \
-                     /sdcard/Android/data/com.toufikben.ledger.debug/files/screenshots \
-                     /storage/emulated/0/Android/data/com.toufikben.ledger/files/screenshots; do
-              adb pull "$d" qa-artifacts/screenshots/ 2>/dev/null || true
-            done
-            adb shell ls -R /sdcard/Android/data/com.toufikben.ledger/ > qa-artifacts/device-files.txt 2>&1 || true
+            flutter test integration_test/exhaustive_qa_test.dart -d emulator-5554 --dart-define=use_arabic=true -r expanded > qa-artifacts/emulator-test.log 2>&1; echo $? > qa-artifacts/emulator-exit.txt; tail -n 120 qa-artifacts/emulator-test.log
+            adb shell ls -R /sdcard/Android/data/com.toufikben.ledger > qa-artifacts/device-files.txt 2>&1 || true
+            adb shell tar -czf - /sdcard/Android/data/com.toufikben.ledger/files/screenshots > qa-artifacts/screenshots.tgz 2>/dev/null || true
+            adb shell tar -czf - /sdcard/Android/data/com.toufikben.ledger.debug/files/screenshots > qa-artifacts/screenshots-debug.tgz 2>/dev/null || true
             adb logcat -d > qa-artifacts/logcat.txt 2>&1 || true
-            adb shell uiautomator dump /sdcard/qa-final-ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/qa-final-ui.xml qa-artifacts/final-ui.xml >/dev/null 2>&1 || true
+            adb shell uiautomator dump /sdcard/qa-final-ui.xml > /dev/null 2>&1 || true; adb pull /sdcard/qa-final-ui.xml qa-artifacts/final-ui.xml > /dev/null 2>&1 || true
             adb exec-out screencap -p > qa-artifacts/screenshots/final-screen.png 2>/dev/null || true
             exit "$(cat qa-artifacts/emulator-exit.txt)"
 
