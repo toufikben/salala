@@ -68,6 +68,11 @@ dependencies:
   in_app_review: ^2.0.12
   in_app_purchase: ^3.2.3
 
+  # The vet visit's "open in maps" handoff: the app stores the place as text
+  # and the phone's own maps app does the navigation, so no maps SDK, no API
+  # key and no location permission enter the app.
+  url_launcher: ^6.3.1
+
   # The QR code on the share page. Pure Dart — it draws a matrix, not an image
   # file, so the page paints it with `CustomPainter` and nothing touches the
   # camera or the gallery. Declared directly because the page imports it.

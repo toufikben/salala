@@ -367,6 +367,56 @@ class _AnimalListScreenState extends ConsumerState<AnimalListScreen> {
   }
 }
 
+/// The ledger's only copy, fading: shown when no pack has left this phone in
+/// the last thirty days, and silent otherwise.
+///
+/// Silent matters as much as shown. A banner that is always there trains a
+/// breeder to ignore the one that is shouting, and the export already writes
+/// its date into Settings for anyone who goes looking — this block exists for
+/// the breeder who never goes looking until the phone is stolen. A failed
+/// read hides it too: the settings row still carries the date, and a broken
+/// read must not repaint the home screen with an alarm it cannot date.
+class _BackupBanner extends ConsumerWidget {
+  const _BackupBanner();
+
+  static const Duration _staleAfter = Duration(days: 30);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final last = ref.watch(lastBackupProvider);
+    return last.maybeWhen(
+      data: (when) {
+        final days = when == null
+            ? null
+            : DateTime.now().difference(when).inDays;
+        if (days != null && days < _staleAfter.inDays) {
+          return const SizedBox.shrink();
+        }
+        return Card(
+          color: Theme.of(context).colorScheme.errorContainer,
+          child: ListTile(
+            leading: Icon(
+              Icons.cloud_off_outlined,
+              color: Theme.of(context).colorScheme.onErrorContainer,
+            ),
+            title: Text(
+              days == null
+                  ? l10n.backupBannerNever
+                  : l10n.backupBannerStale(days),
+            ),
+            trailing: TextButton(
+              onPressed: () => context.go(AppPaths.settings),
+              child: Text(l10n.settingsExport),
+            ),
+          ),
+        );
+      },
+      orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
 /// The herd's open bookings, above the animals.
 ///
 /// The two reads live in the screen's build and travel down as values (D27): the
@@ -407,6 +457,10 @@ class _AnimalGroups extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
       children: <Widget>[
+        // The backup warning outranks even the birthday: a phone lost tonight
+        // takes the birthdays with it, and the warning is the only card on
+        // this screen that can prevent that.
+        const _BackupBanner(),
         // Above the agenda on purpose: the first card on this screen is the one
         // that is not a chore. It hides itself when nothing is close, so the
         // agenda still gets the first line on an ordinary week.

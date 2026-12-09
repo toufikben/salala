@@ -12,8 +12,11 @@
 // - Version 3 adds `photos`. It is the one table whose row is a pointer rather
 //   than a value, which is why it is listed in [fileBackedTables] and not in
 //   [dataTables] below.
+// - Version 4 adds `vet_visits.location`: where the visit happened, as text a
+//   breeder typed — the maps handoff is an external app, so no coordinates are
+//   stored and no location permission is asked for.
 
-const int schemaVersion = 3;
+const int schemaVersion = 4;
 
 /// The `symptoms` table is named here rather than written inline because version
 /// 2 has to create exactly this shape for the installs it upgrades; a copy that
@@ -163,6 +166,7 @@ const List<String> createStatements = <String>[
     visit_date INTEGER NOT NULL,
     clinic_name TEXT,
     vet_name TEXT,
+    location TEXT,
     reason TEXT,
     outcome TEXT,
     cost REAL,

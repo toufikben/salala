@@ -632,6 +632,36 @@ abstract class AppLocalizations {
   /// **'Nothing matches this search.'**
   String get listNoMatches;
 
+  /// No description provided for @backupBannerNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup has left this phone yet'**
+  String get backupBannerNever;
+
+  /// No description provided for @backupBannerStale.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days since your last backup'**
+  String backupBannerStale(int days);
+
+  /// No description provided for @visitLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get visitLocation;
+
+  /// No description provided for @visitOpenInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get visitOpenInMaps;
+
+  /// No description provided for @visitMapsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No maps app answered on this phone.'**
+  String get visitMapsFailed;
+
   /// No description provided for @herdFilterAll.
   ///
   /// In en, this message translates to:

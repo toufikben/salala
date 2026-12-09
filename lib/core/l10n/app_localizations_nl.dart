@@ -301,6 +301,24 @@ class AppLocalizationsNl extends AppLocalizations {
   String get listNoMatches => 'Niets komt overeen met deze zoekopdracht.';
 
   @override
+  String get backupBannerNever =>
+      'Er is nog geen back-up van deze telefoon gegaan';
+
+  @override
+  String backupBannerStale(int days) {
+    return '$days dagen sinds uw laatste back-up';
+  }
+
+  @override
+  String get visitLocation => 'Locatie';
+
+  @override
+  String get visitOpenInMaps => 'Openen in Kaarten';
+
+  @override
+  String get visitMapsFailed => 'Geen kaart-app antwoordde.';
+
+  @override
   String get herdFilterAll => 'Alle';
 
   @override

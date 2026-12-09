@@ -173,6 +173,18 @@
   "buyersSearchHint": "Search by name, phone or email",
   "littersSearchHint": "Search by litter, dam or sire",
   "listNoMatches": "Nothing matches this search.",
+  "backupBannerNever": "No backup has left this phone yet",
+  "backupBannerStale": "{days} days since your last backup",
+  "@backupBannerStale": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "visitLocation": "Location",
+  "visitOpenInMaps": "Open in Maps",
+  "visitMapsFailed": "No maps app answered on this phone.",
   "herdFilterAll": "All",
   "herdSpeciesDogs": "Dogs",
   "herdSpeciesCats": "Cats",

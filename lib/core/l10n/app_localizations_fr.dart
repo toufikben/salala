@@ -302,6 +302,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listNoMatches => 'Rien ne correspond à cette recherche.';
 
   @override
+  String get backupBannerNever =>
+      'Aucune sauvegarde n\'a encore quitté ce téléphone';
+
+  @override
+  String backupBannerStale(int days) {
+    return '$days jours depuis votre dernière sauvegarde';
+  }
+
+  @override
+  String get visitLocation => 'Lieu';
+
+  @override
+  String get visitOpenInMaps => 'Ouvrir dans Maps';
+
+  @override
+  String get visitMapsFailed => 'Aucune application de cartes n\'a répondu.';
+
+  @override
   String get herdFilterAll => 'Tous';
 
   @override

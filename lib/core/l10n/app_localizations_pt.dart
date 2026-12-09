@@ -302,6 +302,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get listNoMatches => 'Nada corresponde a esta pesquisa.';
 
   @override
+  String get backupBannerNever => 'Nenhuma cópia saiu ainda deste telemóvel';
+
+  @override
+  String backupBannerStale(int days) {
+    return '$days dias desde a última cópia';
+  }
+
+  @override
+  String get visitLocation => 'Localização';
+
+  @override
+  String get visitOpenInMaps => 'Abrir no Mapas';
+
+  @override
+  String get visitMapsFailed => 'Nenhuma aplicação de mapas respondeu.';
+
+  @override
   String get herdFilterAll => 'Todos';
 
   @override

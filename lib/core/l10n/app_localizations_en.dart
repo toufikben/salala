@@ -300,6 +300,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listNoMatches => 'Nothing matches this search.';
 
   @override
+  String get backupBannerNever => 'No backup has left this phone yet';
+
+  @override
+  String backupBannerStale(int days) {
+    return '$days days since your last backup';
+  }
+
+  @override
+  String get visitLocation => 'Location';
+
+  @override
+  String get visitOpenInMaps => 'Open in Maps';
+
+  @override
+  String get visitMapsFailed => 'No maps app answered on this phone.';
+
+  @override
   String get herdFilterAll => 'All';
 
   @override

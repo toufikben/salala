@@ -302,6 +302,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listNoMatches => 'لا شيء يطابق هذا البحث.';
 
   @override
+  String get backupBannerNever => 'لم يخرج أي نسخ احتياطي من هذا الهاتف بعد';
+
+  @override
+  String backupBannerStale(int days) {
+    return 'مرت $days أيام منذ آخر نسخة احتياطية';
+  }
+
+  @override
+  String get visitLocation => 'الموقع';
+
+  @override
+  String get visitOpenInMaps => 'افتح في الخرائط';
+
+  @override
+  String get visitMapsFailed => 'لم يرد أي تطبيق خرائط على هذا الهاتف.';
+
+  @override
   String get herdFilterAll => 'الكل';
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/enum_labels.dart';
@@ -726,6 +727,34 @@ class _VisitTile extends StatelessWidget {
 
   final VetVisit visit;
 
+  /// Hands the typed place to the phone's own maps app. The app stores text,
+  /// not coordinates, so the handoff is a search query built from what the
+  /// breeder wrote — the clinic name rides along because a street address and
+  /// its clinic search better together than either alone. A phone with no
+  /// maps app answers false (or throws), and the tile says so instead of
+  /// looking dead.
+  Future<void> _openInMaps(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).visitMapsFailed;
+    final query = <String?>[
+      visit.location,
+      visit.clinicName,
+    ].where((s) => s != null && s.isNotEmpty).join(', ');
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query='
+      '${Uri.encodeQueryComponent(query)}',
+    );
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (error) {
+      debugPrint('Opening maps failed: $error');
+    }
+    if (!opened) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -734,6 +763,7 @@ class _VisitTile extends StatelessWidget {
       visit.vetName,
     ].where((s) => s != null && s.isNotEmpty).join(' · ');
     final hasReason = visit.reason != null && visit.reason!.isNotEmpty;
+    final hasLocation = visit.location != null && visit.location!.isNotEmpty;
     // When there is no reason the clinic/vet already carries the title, so the
     // subtitle must not repeat it.
     final title = hasReason
@@ -749,9 +779,21 @@ class _VisitTile extends StatelessWidget {
           if (visit.outcome != null && visit.outcome!.isNotEmpty)
             visit.outcome!,
           if (hasReason && who.isNotEmpty) who,
+          if (hasLocation) visit.location!,
         ].join(' · '),
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (hasLocation)
+            IconButton(
+              tooltip: l10n.visitOpenInMaps,
+              icon: const Icon(Icons.place_outlined),
+              onPressed: () => _openInMaps(context),
+            ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
     );
   }
 }

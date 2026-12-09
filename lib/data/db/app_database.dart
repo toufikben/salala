@@ -72,11 +72,13 @@ class AppDatabase {
   /// Version 2 adds the `symptoms` table. It runs the very [createSymptomsTable]
   /// text a fresh install runs, so an upgraded phone and a brand-new one end up
   /// holding one shape of row rather than two. Version 3 does the same for
-  /// `photos`.
+  /// `photos`. Version 4 adds the nullable `vet_visits.location` column, which
+  /// an ALTER can add without rebuilding the table.
   static const Map<int, Future<void> Function(Database db)>
   _productionMigrations = <int, Future<void> Function(Database db)>{
     2: AppDatabase._addSymptoms,
     3: AppDatabase._addPhotos,
+    4: AppDatabase._addVisitLocation,
   };
 
   static Future<void> _addSymptoms(Database db) async {
@@ -87,6 +89,10 @@ class AppDatabase {
   static Future<void> _addPhotos(Database db) async {
     await db.execute(createPhotosTable);
     await db.execute(createPhotosIndex);
+  }
+
+  static Future<void> _addVisitLocation(Database db) async {
+    await db.execute('ALTER TABLE vet_visits ADD COLUMN location TEXT');
   }
 
   /// Production migrations belong in [_productionMigrations] as a literal; this
