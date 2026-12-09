@@ -291,6 +291,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the current PIN, then choose a new one.';
 
   @override
+  String get herdFilterAll => 'All';
+
+  @override
+  String get herdSpeciesDogs => 'Dogs';
+
+  @override
+  String get herdSpeciesCats => 'Cats';
+
+  @override
+  String get herdFilterAnyStatus => 'Any status';
+
+  @override
+  String get herdSortTitle => 'Sort and status';
+
+  @override
+  String get herdSortLedger => 'Ledger order';
+
+  @override
+  String get herdSortName => 'Name';
+
+  @override
+  String get herdSortYoungest => 'Youngest first';
+
+  @override
+  String get herdSortOldest => 'Oldest first';
+
+  @override
+  String get herdSortNewest => 'Recently added';
+
+  @override
+  String get herdNoFilterMatches => 'No animal matches these filters.';
+
+  @override
+  String get herdClearFilters => 'Clear filters';
+
+  @override
   String get settingsTheme => 'Appearance';
 
   @override

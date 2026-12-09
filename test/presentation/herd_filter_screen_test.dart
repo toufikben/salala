@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:companion/data/models/animal.dart';
+import 'package:companion/presentation/widgets/animal_card.dart';
+
+import '../helpers/pump_app.dart';
+
+Animal _animal(
+  String id,
+  String name, {
+  String species = 'dog',
+  Sex sex = Sex.female,
+  bool breeding = false,
+}) => Animal(
+  id: id,
+  name: name,
+  species: species,
+  sex: sex,
+  status: AnimalStatus.active,
+  isBreedingStock: breeding,
+  createdAt: 0,
+  updatedAt: 0,
+);
+
+List<String> cardNames(WidgetTester tester) => tester
+    .widgetList<AnimalCard>(find.byType(AnimalCard))
+    .map((card) => card.animal.name)
+    .toList();
+
+void main() {
+  WidgetController.hitTestWarningShouldBeFatal = true;
+
+  testWidgets('species and breeding chips narrow the herd', (tester) async {
+    await pumpApp(
+      tester,
+      seed: <Animal>[
+        _animal('nala', 'Nala', breeding: true),
+        _animal('milo', 'Milo', species: 'cat', sex: Sex.male),
+        _animal('rex', 'Rex', sex: Sex.male),
+      ],
+    );
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Dogs'));
+    await settleRealIo(tester);
+    expect(find.text('Milo'), findsNothing);
+    expect(cardNames(tester), containsAll(<String>['Nala', 'Rex']));
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await settleRealIo(tester);
+    expect(find.text('Milo'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Breeding stock'));
+    await settleRealIo(tester);
+    expect(cardNames(tester), <String>['Nala']);
+  });
+
+  testWidgets('the sort menu orders the cards by name', (tester) async {
+    await pumpApp(
+      tester,
+      seed: <Animal>[
+        _animal('rex', 'Rex', sex: Sex.male),
+        _animal('nala', 'Nala'),
+        _animal('milo', 'Milo', species: 'cat', sex: Sex.male),
+      ],
+    );
+
+    await tester.tap(find.byTooltip('Sort and status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Name'));
+    await tester.pumpAndSettle();
+    await settleRealIo(tester);
+
+    expect(cardNames(tester), <String>['Milo', 'Nala', 'Rex']);
+  });
+}

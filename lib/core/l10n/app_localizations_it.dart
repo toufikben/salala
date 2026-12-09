@@ -293,6 +293,43 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci il PIN attuale, poi scegline uno nuovo.';
 
   @override
+  String get herdFilterAll => 'Tutti';
+
+  @override
+  String get herdSpeciesDogs => 'Cani';
+
+  @override
+  String get herdSpeciesCats => 'Gatti';
+
+  @override
+  String get herdFilterAnyStatus => 'Qualsiasi stato';
+
+  @override
+  String get herdSortTitle => 'Ordina e stato';
+
+  @override
+  String get herdSortLedger => 'Ordine del registro';
+
+  @override
+  String get herdSortName => 'Nome';
+
+  @override
+  String get herdSortYoungest => 'Prima i più giovani';
+
+  @override
+  String get herdSortOldest => 'Prima i più anziani';
+
+  @override
+  String get herdSortNewest => 'Aggiunti di recente';
+
+  @override
+  String get herdNoFilterMatches =>
+      'Nessun animale corrisponde a questi filtri.';
+
+  @override
+  String get herdClearFilters => 'Cancella filtri';
+
+  @override
   String get settingsTheme => 'Aspetto';
 
   @override

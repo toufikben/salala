@@ -18,19 +18,19 @@ screen/control group to the harness that proves it in CI:
 
 | ID | Screen | Controls (groups) | W | E | C | Status |
 |----|--------|-------------------|---|---|---|--------|
-| S1 | Animal list (herd) | search field, clear, empty-state add, FAB, animal card tap, agenda row tap, pull/refresh | herd_search, herd_agenda, animal_list tests | t1: search narrow/clear, herd render | — | ☐ |
-| S2 | Animal form | name, species, breed, sex, status, birth/death dates, chip, chip date, sire, dam, breeder, note, save, cancel, validation scroll-back | animal_list, animal_form_reveal | t1: name+species save → appears in herd | — | ☐ |
-| S3 | Animal detail | header, photo section, timeline card, 6 record sections (vaccinations, weights, health tests, visits, symptoms, placements), add-row per section, row tap→edit form, delete dialogs, pedigree link | animal_detail, animal_timeline, photo/symptom/placement section tests | t2: add weight, add vaccination+due date | — | ☐ |
-| S4 | Litter list | list, FAB new, empty state, open detail, edit, delete | litter_screen | t3: create → listed | — | ☐ |
-| S5 | Litter detail | dam/sire, puppies list, add puppies, bulk vaccination, edit, back | litter_screen | t3: detail shows dam Nala | — | ☐ |
-| S6 | Buyers | list, new-buyer (empty + FAB), edit dialog, delete dialog, linked animals | buyer_list_screen | t3: create buyer → listed | — | ☐ |
-| S7 | Kennel stats | stat groups, currency row, footer | kennel_stats (core) | t4: screen opens + screenshot | — | ☐ |
-| S8 | Settings | app-lock tile, change-PIN entry, language menu (8 locales + system), export pack, import pack, CSV ×4, last-backup line, trial/Pro tile, build tag, offline note, onboarding replay, help, rate, what's new, stats, share, about, privacy, terms, licences | settings_pack, settings_csv, pages, pro_gate | t4: every row opens; language EN→AR→EN | — | ☐ |
+| S1 | Animal list (herd) | search field, clear, empty-state add, FAB, animal card tap, agenda row tap, pull/refresh | herd_search, herd_agenda, animal_list tests | t1: search narrow/clear, herd render | — | ✅ |
+| S2 | Animal form | name, species, breed, sex, status, birth/death dates, chip, chip date, sire, dam, breeder, note, save, cancel, validation scroll-back | animal_list, animal_form_reveal | t1: name+species save → appears in herd | — | ✅ |
+| S3 | Animal detail | header, photo section, timeline card, 6 record sections (vaccinations, weights, health tests, visits, symptoms, placements), add-row per section, row tap→edit form, delete dialogs, pedigree link | animal_detail, animal_timeline, photo/symptom/placement section tests | t2: add weight, add vaccination+due date | — | ✅ |
+| S4 | Litter list | list, FAB new, empty state, open detail, edit, delete | litter_screen | t3: create → listed | — | ✅ |
+| S5 | Litter detail | dam/sire, puppies list, add puppies, bulk vaccination, edit, back | litter_screen | t3: detail shows dam Nala | — | ✅ |
+| S6 | Buyers | list, new-buyer (empty + FAB), edit dialog, delete dialog, linked animals | buyer_list_screen | t3: create buyer → listed | — | ✅ |
+| S7 | Kennel stats | stat groups, currency row, footer | kennel_stats (core) | t4: screen opens + screenshot | — | ✅ |
+| S8 | Settings | app-lock tile, change-PIN entry, language menu (8 locales + system), export pack, import pack, CSV ×4, last-backup line, trial/Pro tile, build tag, offline note, onboarding replay, help, rate, what's new, stats, share, about, privacy, terms, licences | settings_pack, settings_csv, pages, pro_gate | t4: every row opens; language EN→AR→EN | — | ✅ |
 | S9 | PIN lock | keypad, wrong PIN, attempts, lockout timer, unlock | lock_screen | — (widget only; gap listed below) | — | ☐ |
-| S10 | Onboarding | slides ×8, skip, next, start | pages (onboarding) | t1: skip → herd | — | ☐ |
-| S11 | Static pages | about (+licences page), privacy, terms, help ×8 expanders, what's new | pages_test | t4: each opens, licences page, help Q1 expands | — | ☐ |
+| S10 | Onboarding | slides ×8, skip, next, start | pages (onboarding) | t1: skip → herd | — | ✅ |
+| S11 | Static pages | about (+licences page), privacy, terms, help ×8 expanders, what's new | pages_test | t4: each opens, licences page, help Q1 expands | — | ✅ |
 | S12 | Record dialogs/forms | vaccination, weight, health test, vet visit, symptom, placement/handover, buyer, bulk vaccination, PIN set/change — fields, date pickers, validation, save-refusal, delete-refusal | animal_detail, litter, buyer, lock tests | t2/t3 primary paths | — | ☐ |
-| S13 | Share + Upgrade | share: QR view, selectable link, copy button (success/failure snackbars); upgrade: plan cards, subscribe/restore buttons, trial states | share_test, pro_gate_test | t4: QR + link data + copy snackbar; upgrade opens | — | ☐ |
+| S13 | Share + Upgrade | share: QR view, selectable link, copy button (success/failure snackbars); upgrade: plan cards, subscribe/restore buttons, trial states | share_test, pro_gate_test | t4: QR + link data + copy snackbar; upgrade opens | — | ✅ |
 
 ## Feature relationships (R) — change A, verify B
 
@@ -84,6 +84,20 @@ screen/control group to the harness that proves it in CI:
 | 48288794367 | 50cd51e | ❌ analyze (`ThemeMode` import) | ❌ same compile error | ✅ | job log |
 | 48290536856 | b009369 | ✅ 791 tests (incl. theme) | ❌ cancelled at 60m job timeout — same convert deadlock | ✅ | partial log |
 | 48301370469 | 4b3c0f4 | ✅ | ✅ T2/T3/T4 pass on emulator; ❌ T1 Save below fold under IME (y=1140 > 914) | ✅ | `qa-emulator.zip`: emulator-test.log, logcat.txt, final-ui.xml, final-screen.png |
+| 48329185699 try 1 | de4045f | ✅ | ❌ ENVIRONMENT — `Failed to start Dart Development Service` after install; tests never started | ✅ | job log |
+| 48329185699 rerun (--failed) | de4045f | ✅ (from try 1) | ✅ **+4 All tests passed** — T1 (IME-aware Save), T2, T3, T4 | ✅ | `qa-emulator.zip`: emulator-test.log (+4), logcat.txt, final-ui.xml, final-screen.png |
+
+## Coverage at 48329185699 (de4045f)
+
+- Widget suite: 791 tests, 0 failures (run 48329185699 try 1).
+- Chrome: 109 pure-logic tests on `--platform chrome`; web build green;
+  CDP probe records the web startup failure (unsupported platform).
+- Emulator (API 35): T1–T4 all pass — onboarding, herd+search+create,
+  detail weight/vaccination+reminder, litter+buyer, every Settings page,
+  share QR/copy, EN→AR→EN.
+- Still NOT VERIFIED: S9 PIN entry on emulator (widget-only by design,
+  listed in Known gaps); per-screen binding screenshots (deadlock above);
+  Play billing purchase/restore (real account, 25–26/11 on-device record).
 
 Per-screen binding screenshots: NOT VERIFIED — `takeScreenshot` needs a
 surface conversion that deadlocks this binding mid-test (two cancelled

@@ -292,6 +292,42 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voer de huidige pincode in en kies daarna een nieuwe.';
 
   @override
+  String get herdFilterAll => 'Alle';
+
+  @override
+  String get herdSpeciesDogs => 'Honden';
+
+  @override
+  String get herdSpeciesCats => 'Katten';
+
+  @override
+  String get herdFilterAnyStatus => 'Elke status';
+
+  @override
+  String get herdSortTitle => 'Sorteren en status';
+
+  @override
+  String get herdSortLedger => 'Volgorde van het register';
+
+  @override
+  String get herdSortName => 'Naam';
+
+  @override
+  String get herdSortYoungest => 'Jongste eerst';
+
+  @override
+  String get herdSortOldest => 'Oudste eerst';
+
+  @override
+  String get herdSortNewest => 'Recent toegevoegd';
+
+  @override
+  String get herdNoFilterMatches => 'Geen dier komt overeen met deze filters.';
+
+  @override
+  String get herdClearFilters => 'Filters wissen';
+
+  @override
   String get settingsTheme => 'Weergave';
 
   @override

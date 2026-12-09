@@ -293,6 +293,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsChangePinBody => 'أدخل الرمز الحالي ثم اختر رمزًا جديدًا.';
 
   @override
+  String get herdFilterAll => 'الكل';
+
+  @override
+  String get herdSpeciesDogs => 'كلاب';
+
+  @override
+  String get herdSpeciesCats => 'قطط';
+
+  @override
+  String get herdFilterAnyStatus => 'أي حالة';
+
+  @override
+  String get herdSortTitle => 'الترتيب والحالة';
+
+  @override
+  String get herdSortLedger => 'ترتيب السجل';
+
+  @override
+  String get herdSortName => 'الاسم';
+
+  @override
+  String get herdSortYoungest => 'الأصغر أولًا';
+
+  @override
+  String get herdSortOldest => 'الأكبر أولًا';
+
+  @override
+  String get herdSortNewest => 'الأحدث إضافة';
+
+  @override
+  String get herdNoFilterMatches => 'لا يوجد حيوان يطابق هذه المرشحات.';
+
+  @override
+  String get herdClearFilters => 'مسح المرشحات';
+
+  @override
   String get settingsTheme => 'المظهر';
 
   @override

@@ -614,6 +614,78 @@ abstract class AppLocalizations {
   /// **'Enter the current PIN, then choose a new one.'**
   String get settingsChangePinBody;
 
+  /// No description provided for @herdFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get herdFilterAll;
+
+  /// No description provided for @herdSpeciesDogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Dogs'**
+  String get herdSpeciesDogs;
+
+  /// No description provided for @herdSpeciesCats.
+  ///
+  /// In en, this message translates to:
+  /// **'Cats'**
+  String get herdSpeciesCats;
+
+  /// No description provided for @herdFilterAnyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Any status'**
+  String get herdFilterAnyStatus;
+
+  /// No description provided for @herdSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and status'**
+  String get herdSortTitle;
+
+  /// No description provided for @herdSortLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger order'**
+  String get herdSortLedger;
+
+  /// No description provided for @herdSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get herdSortName;
+
+  /// No description provided for @herdSortYoungest.
+  ///
+  /// In en, this message translates to:
+  /// **'Youngest first'**
+  String get herdSortYoungest;
+
+  /// No description provided for @herdSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get herdSortOldest;
+
+  /// No description provided for @herdSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get herdSortNewest;
+
+  /// No description provided for @herdNoFilterMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No animal matches these filters.'**
+  String get herdNoFilterMatches;
+
+  /// No description provided for @herdClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get herdClearFilters;
+
   /// No description provided for @settingsTheme.
   ///
   /// In en, this message translates to:

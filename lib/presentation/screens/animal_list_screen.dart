@@ -7,6 +7,7 @@ import '../../core/l10n/triage_labels.dart';
 import '../../core/router/app_router.dart';
 import '../../core/utils/agenda.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/herd_filter.dart';
 import '../../core/utils/herd_search.dart';
 import '../../data/models/animal.dart';
 import '../../data/models/buyer.dart';
@@ -36,6 +37,31 @@ class _AnimalListScreenState extends ConsumerState<AnimalListScreen> {
   /// provider because leaving the screen and coming back should show the whole
   /// herd again, not the last word typed three days ago.
   String _query = '';
+
+  /// The narrowing chips under the search box (species, breeding stock, sex),
+  /// held as one [HerdFilter] the same way the query is held as one string:
+  /// screen state, forgotten when the breeder leaves, because a herd narrowed
+  /// three days ago by a chip nobody remembers tapping reads as animals lost.
+  String? _species;
+  bool _breedingOnly = false;
+  Sex? _sex;
+  AnimalStatus? _status;
+  HerdSort _sort = HerdSort.ledger;
+
+  HerdFilter get _filter => HerdFilter(
+    species: _species,
+    breedingOnly: _breedingOnly,
+    sex: _sex,
+    status: _status,
+  );
+
+  void _clearFilters() => setState(() {
+    _species = null;
+    _breedingOnly = false;
+    _sex = null;
+    _status = null;
+    _sort = HerdSort.ledger;
+  });
 
   /// Owns the typed text so the clear button can empty the box as well as the
   /// list below it.
@@ -75,6 +101,91 @@ class _AnimalListScreenState extends ConsumerState<AnimalListScreen> {
     }
   }
 
+  String _sortLabel(AppLocalizations l10n, HerdSort sort) => switch (sort) {
+    HerdSort.ledger => l10n.herdSortLedger,
+    HerdSort.nameAsc => l10n.herdSortName,
+    HerdSort.youngest => l10n.herdSortYoungest,
+    HerdSort.oldest => l10n.herdSortOldest,
+    HerdSort.newestAdded => l10n.herdSortNewest,
+  };
+
+  String _statusLabel(AppLocalizations l10n, AnimalStatus? status) =>
+      switch (status) {
+        null => l10n.herdFilterAnyStatus,
+        AnimalStatus.active => l10n.statusActive,
+        AnimalStatus.sold => l10n.statusSold,
+        AnimalStatus.retired => l10n.statusRetired,
+        AnimalStatus.deceased => l10n.statusDeceased,
+      };
+
+  /// Sort and status live in one menu because the herd bar has room for one
+  /// more affordance, not two: the chips carry the everyday narrowings
+  /// (species, breeding, sex) and this carries the order and the rarer one.
+  List<PopupMenuEntry<String>> _filterMenuItems(AppLocalizations l10n) {
+    Widget check(bool on) => SizedBox(
+      width: 24,
+      child: Icon(on ? Icons.check : null, size: 18),
+    );
+    return <PopupMenuEntry<String>>[
+      PopupMenuItem<String>(
+        enabled: false,
+        child: Text(
+          l10n.herdSortTitle,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+      ),
+      for (final sort in HerdSort.values)
+        PopupMenuItem<String>(
+          value: 'sort:${sort.name}',
+          child: Row(
+            children: <Widget>[check(_sort == sort), Text(_sortLabel(l10n, sort))],
+          ),
+        ),
+      const PopupMenuDivider(),
+      PopupMenuItem<String>(
+        enabled: false,
+        child: Text(
+          l10n.animalStatus,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+      ),
+      PopupMenuItem<String>(
+        value: 'status:any',
+        child: Row(
+          children: <Widget>[
+            check(_status == null),
+            Text(_statusLabel(l10n, null)),
+          ],
+        ),
+      ),
+      for (final status in AnimalStatus.values)
+        PopupMenuItem<String>(
+          value: 'status:${status.name}',
+          child: Row(
+            children: <Widget>[
+              check(_status == status),
+              Text(_statusLabel(l10n, status)),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  void _onFilterMenu(String key) {
+    if (key.startsWith('sort:')) {
+      setState(
+        () => _sort = HerdSort.values.byName(key.substring('sort:'.length)),
+      );
+    } else if (key.startsWith('status:')) {
+      final name = key.substring('status:'.length);
+      setState(
+        () => _status = name == 'any'
+            ? null
+            : AnimalStatus.values.byName(name),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -92,36 +203,112 @@ class _AnimalListScreenState extends ConsumerState<AnimalListScreen> {
     // the filter normalises it again for matching and the no-match message has to
     // print back what was actually typed.
     final String query = _query;
-    final bool filtering = queryFilters(query);
+    final filter = _filter;
+    // One word for "the breeder asked a question": typed search, an active
+    // filter, or a chosen order all hide the agenda and the breeding groups
+    // for the same reason the search always did — the block on top answers
+    // for the whole herd, and above a narrowed handful it would lie about
+    // which animals it is talking about.
+    final bool filtering =
+        queryFilters(query) || filter.isActive || _sort != HerdSort.ledger;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navAnimals),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: TextField(
-              controller: _search,
-              // Nothing to navigate to: the answer is the list already on screen,
-              // so the keyboard's own button only closes itself.
-              textInputAction: TextInputAction.done,
-              onChanged: (value) => setState(() => _query = value),
-              decoration: InputDecoration(
-                hintText: l10n.homeSearchHint,
-                isDense: true,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: filtering
-                    ? IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _search.clear();
-                          setState(() => _query = '');
-                        },
-                      )
-                    : null,
-              ),
+        actions: <Widget>[
+          PopupMenuButton<String>(
+            tooltip: l10n.herdSortTitle,
+            onSelected: _onFilterMenu,
+            itemBuilder: (_) => _filterMenuItems(l10n),
+            icon: Badge(
+              isLabelVisible: _sort != HerdSort.ledger || _status != null,
+              child: const Icon(Icons.filter_list),
             ),
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(108),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TextField(
+                  controller: _search,
+                  // Nothing to navigate to: the answer is the list already on
+                  // screen, so the keyboard's own button only closes itself.
+                  textInputAction: TextInputAction.done,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    hintText: l10n.homeSearchHint,
+                    isDense: true,
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: filtering
+                        ? IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: () {
+                              _search.clear();
+                              setState(() => _query = '');
+                            },
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+              // The everyday narrowings as chips: species and sex are
+              // single-choice (All is its own chip), breeding stock toggles.
+              // One horizontal scroll row, because a second bar of chips would
+              // eat a phone's height before the first animal card.
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  children: <Widget>[
+                    ChoiceChip(
+                      label: Text(l10n.herdFilterAll),
+                      selected: _species == null,
+                      onSelected: (_) => setState(() => _species = null),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(l10n.herdSpeciesDogs),
+                      selected: _species == 'dog',
+                      onSelected: (_) => setState(() => _species = 'dog'),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(l10n.herdSpeciesCats),
+                      selected: _species == 'cat',
+                      onSelected: (_) => setState(() => _species = 'cat'),
+                    ),
+                    const SizedBox(width: 8),
+                    FilterChip(
+                      label: Text(l10n.homeBreedingStock),
+                      selected: _breedingOnly,
+                      onSelected: (value) =>
+                          setState(() => _breedingOnly = value),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(l10n.sexFemale),
+                      selected: _sex == Sex.female,
+                      onSelected: (_) => setState(
+                        () => _sex = _sex == Sex.female ? null : Sex.female,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(l10n.sexMale),
+                      selected: _sex == Sex.male,
+                      onSelected: (_) => setState(
+                        () => _sex = _sex == Sex.male ? null : Sex.male,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -144,13 +331,20 @@ class _AnimalListScreenState extends ConsumerState<AnimalListScreen> {
         ),
         data: (list) {
           if (list.isEmpty) return const _EmptyBody();
-          final matches = searchHerd(
-            list,
-            query,
-            buyers: buyers,
-            placements: placements,
+          final matches = applyHerdFilterSort(
+            searchHerd(list, query, buyers: buyers, placements: placements),
+            filter,
+            _sort,
           );
-          if (matches.isEmpty) return _NoMatches(query: query);
+          if (matches.isEmpty) {
+            return _NoMatches(
+              query: query,
+              onClearFilters:
+                  filter.isActive || _sort != HerdSort.ledger
+                  ? _clearFilters
+                  : null,
+            );
+          }
           return _AnimalGroups(
             animals: matches,
             // The agenda answers for the herd (D28), not for the matches, and
@@ -359,19 +553,25 @@ class _SectionHeader extends StatelessWidget {
   );
 }
 
-/// Nothing in the herd answers that query.
+/// Nothing in the herd answers that query — or that narrowing.
 ///
-/// The word is printed back: "no results" on its own cannot be told apart from a
-/// typo the breeder has already forgotten typing, and the letter an Arabic
-/// keyboard put in the wrong place is invisible until it is quoted.
+/// The word is printed back for a search: "no results" on its own cannot be
+/// told apart from a typo the breeder has already forgotten typing, and the
+/// letter an Arabic keyboard put in the wrong place is invisible until it is
+/// quoted. A narrowing with no typed word gets its own sentence and the way
+/// back out, because quoting an empty string would say nothing at all.
 class _NoMatches extends StatelessWidget {
-  const _NoMatches({required this.query});
+  const _NoMatches({required this.query, this.onClearFilters});
 
   final String query;
+
+  /// Set only when filters (not the typed word) are what emptied the list.
+  final VoidCallback? onClearFilters;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final byFilter = query.isEmpty && onClearFilters != null;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -384,7 +584,17 @@ class _NoMatches extends StatelessWidget {
               color: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(height: 16),
-            Text(l10n.homeNoMatches(query), textAlign: TextAlign.center),
+            Text(
+              byFilter ? l10n.herdNoFilterMatches : l10n.homeNoMatches(query),
+              textAlign: TextAlign.center,
+            ),
+            if (byFilter) ...<Widget>[
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onClearFilters,
+                child: Text(l10n.herdClearFilters),
+              ),
+            ],
           ],
         ),
       ),

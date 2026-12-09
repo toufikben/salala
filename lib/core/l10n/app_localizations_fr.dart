@@ -293,6 +293,42 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez le code actuel, puis choisissez-en un nouveau.';
 
   @override
+  String get herdFilterAll => 'Tous';
+
+  @override
+  String get herdSpeciesDogs => 'Chiens';
+
+  @override
+  String get herdSpeciesCats => 'Chats';
+
+  @override
+  String get herdFilterAnyStatus => 'Tout statut';
+
+  @override
+  String get herdSortTitle => 'Tri et statut';
+
+  @override
+  String get herdSortLedger => 'Ordre du registre';
+
+  @override
+  String get herdSortName => 'Nom';
+
+  @override
+  String get herdSortYoungest => 'Les plus jeunes d\'abord';
+
+  @override
+  String get herdSortOldest => 'Les plus âgés en premier';
+
+  @override
+  String get herdSortNewest => 'Ajoutés récemment';
+
+  @override
+  String get herdNoFilterMatches => 'Aucun animal ne correspond à ces filtres.';
+
+  @override
+  String get herdClearFilters => 'Effacer les filtres';
+
+  @override
   String get settingsTheme => 'Apparence';
 
   @override
