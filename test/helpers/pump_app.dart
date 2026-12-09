@@ -349,6 +349,17 @@ Future<FakeSecureStorage> pumpApp(
     for (final litter in seedLitters) {
       await daos.litters.create(litter, nowMs: nowMs++);
     }
+    // A just-now backup by default. The stale-backup banner sits above the
+    // herd list, and a test about anything else should not have its first
+    // card pushed below the fold by a warning nobody asked about — the
+    // banner's own tests override this through their beforeLaunch hook,
+    // which runs after and wins on the same key.
+    final freshBackupMs = DateTime.now().millisecondsSinceEpoch;
+    await database.insert('user_settings', <String, Object?>{
+      'key': 'last_pack_exported_at',
+      'value': '$freshBackupMs',
+      'updated_at': freshBackupMs,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
     if (beforeLaunch != null) await beforeLaunch(database);
   });
 
@@ -394,6 +405,16 @@ Future<FakeSecureStorage> pumpApp(
   await settleRealIo(tester);
   return storage;
 }
+
+/// A `beforeLaunch` hook that removes the default just-now backup row, for
+/// the tests whose subject is the never-backed-up state itself.
+Future<void> Function(Database) clearLastBackup() => (db) async {
+  await db.delete(
+    'user_settings',
+    where: 'key = ?',
+    whereArgs: <Object?>['last_pack_exported_at'],
+  );
+};
 
 /// A `beforeLaunch` hook that makes every insert into [table] fail the way a
 /// real database fails it, so a write path is exercised against a genuine

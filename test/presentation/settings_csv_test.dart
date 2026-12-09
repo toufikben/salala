@@ -230,6 +230,7 @@ void main() {
         tester,
         packFiles: files,
         seed: <Animal>[_animal(_nalaId, 'Nala')],
+        beforeLaunch: clearLastBackup(),
       );
       await _goToSettings(tester);
 
@@ -279,6 +280,7 @@ void main() {
         tester,
         packFiles: files,
         seed: <Animal>[_animal(_nalaId, 'Nala')],
+        beforeLaunch: clearLastBackup(),
       );
       await _goToSettings(tester);
 

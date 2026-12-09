@@ -48,6 +48,13 @@ void main() {
   });
 
   testWidgets('animals are grouped, breeding stock first', (tester) async {
+    // A phone-sized surface: with the filter chips over the search box the
+    // second section header falls below the default 800x600 window.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await pumpApp(
       tester,
       seed: <Animal>[

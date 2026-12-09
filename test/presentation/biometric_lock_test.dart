@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:companion/data/models/animal.dart';
 import 'package:companion/presentation/screens/animal_list_screen.dart';
+import 'package:companion/services/app_lock_service.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/fake_biometric_service.dart';
@@ -110,12 +111,21 @@ void main() {
     tester,
   ) async {
     _phoneViewport(tester);
-    await pumpApp(
+    final storage = await pumpApp(
       tester,
       hasPin: true,
       biometric: FakeBiometricService(available: true, enrolled: true),
       seed: <Animal>[_atlas()],
     );
+    // Through the gate by PIN first: the tile lives behind it, and a digest
+    // written by the service itself is what the field is checked against.
+    await AppLockService(storage: storage).enable('1234');
+    await tester.enterText(find.byType(TextField), '1234');
+    await tester.tap(find.widgetWithText(FilledButton, 'Unlock'));
+    await settleRealIo(tester);
+    await settleRealIo(tester);
+    expect(find.byType(AnimalListScreen), findsOneWidget);
+
     await tester.tap(find.widgetWithText(NavigationDestination, 'Settings'));
     await settleRealIo(tester);
 

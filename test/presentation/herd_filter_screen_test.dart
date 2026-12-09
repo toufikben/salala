@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:companion/data/models/animal.dart';
+import 'package:companion/presentation/screens/animal_list_screen.dart';
 import 'package:companion/presentation/widgets/animal_card.dart';
 
 import '../helpers/pump_app.dart';
@@ -58,6 +59,19 @@ void main() {
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
     await settleRealIo(tester);
+    // Milo's card is the last built one; scroll it into existence rather
+    // than counting the lazy list's unbuilt tail as filtered out.
+    await tester.scrollUntilVisible(
+      find.text('Milo'),
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byType(AnimalListScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pump();
     expect(find.text('Milo'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilterChip, 'Breeding only'));
