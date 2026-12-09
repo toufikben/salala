@@ -116,6 +116,16 @@ jobs:
       - name: Regenerate localizations
         run: flutter gen-l10n
 
+      - name: Enable KVM
+        # Run 48264552878: the emulator died at launch with "Software CPU
+        # emulation (-accel off) is not supported" — the runner has /dev/kvm
+        # but the user cannot open it until the udev rule makes it 0666.
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --sysname-match=kvm
+          ls -l /dev/kvm || true
+
       - name: Emulator journey (integration_test)
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -123,6 +133,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disable-linux-hw-accel: false
           script: |
             set +e
             mkdir -p qa-artifacts/screenshots
@@ -152,6 +163,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p qa-artifacts
+          ls -laR qa-artifacts || true
           zip -r qa-artifacts/qa-emulator.zip qa-artifacts \
             qa/00-coverage-ledger.md || true
           gh release create qa-latest --prerelease --title "Exhaustive QA evidence" \
@@ -214,6 +226,24 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p qa-artifacts/chrome
+          # The project ships no web/ scaffold ("not configured for the web"
+          # was run 48264552878's whole answer). Write the minimal index the
+          # builder needs so the log names the real blockers — dart:io in the
+          # file services — instead of the missing scaffold.
+          mkdir -p web
+          cat > web/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Companion</title>
+          </head>
+          <body>
+            <script src="flutter_bootstrap.js" async></script>
+          </body>
+          </html>
+          HTML
           flutter build web --dart-define=use_arabic=true \
             2>&1 | tee qa-artifacts/chrome/web-build.log
           echo "outcome=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
