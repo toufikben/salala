@@ -268,11 +268,30 @@ Future<void> _back(WidgetTester tester) async {
 
 Future<void> _save(WidgetTester tester) async {
   final save = find.widgetWithText(FilledButton, 'Save');
-  await tester.ensureVisible(save);
-  // Settled, not one frame: on a real device ensureVisible animates the
-  // scroll, and a tap fired mid-animation misses the button entirely
-  // (run 48268556991, animal form Save).
+  // Close the keyboard first: after enterText the IME covers the bottom of
+  // the form and ensureVisible leaves Save below the fold (center y=1140 on
+  // a 914-high screen, run 48301370469) however long it is given to settle.
+  FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
+  await tester.ensureVisible(save);
+  await tester.pumpAndSettle();
+  // Belt and braces for tall forms: drag the form's own scrollable until the
+  // button's center is inside the root bounds, rather than trusting one
+  // ensureVisible pass.
+  final scrollable = find.ancestor(
+    of: save,
+    matching: find.byType(Scrollable),
+  );
+  final rootHeight =
+      tester.view.physicalSize.height / tester.view.devicePixelRatio;
+  for (var attempt = 0; attempt < 6; attempt++) {
+    final center = tester.getCenter(save);
+    if (center.dy >= 0 && center.dy < rootHeight) break;
+    await tester.drag(scrollable.first, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+  }
   await tester.tap(save);
   await _settleRealIo(tester);
   await _settleRealIo(tester);

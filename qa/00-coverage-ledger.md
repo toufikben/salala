@@ -77,4 +77,15 @@ screen/control group to the harness that proves it in CI:
 
 | Run | Commit | W | E | C | Evidence |
 |-----|--------|---|---|---|----------|
-| — | — | ☐ | ☐ | ☐ | pending first dispatch |
+| 48264552878 | ca679cb | ✅ 787 tests | ❌ ENVIRONMENT (no KVM, never booted) | ✅ 109 chrome-platform; web build: not configured | `qa-latest` zips |
+| 48266880156 | 77ba597 | ✅ | ❌ TEST ISSUE (runner splits script lines; flutter test without -d) | ✅ web build ✅ + CDP probe: web startup fails `databaseFactory not initialized` (unsupported platform, recorded) | `qa-chrome.zip` chrome-report.json |
+| 48268556991 | 9187056 | ✅ | ⚠️ T2/T3 pass; T1 Save hit-test miss; T4 scroll-up miss; screenshots fail fast | ✅ | `qa-emulator.zip` emulator-test.log |
+| 48271702737 | 896e218 | ✅ | ❌ cancelled at job timeout — `convertFlutterSurfaceToImage()` deadlock suspected | ✅ | partial log |
+| 48288794367 | 50cd51e | ❌ analyze (`ThemeMode` import) | ❌ same compile error | ✅ | job log |
+| 48290536856 | b009369 | ✅ 791 tests (incl. theme) | ❌ cancelled at 60m job timeout — same convert deadlock | ✅ | partial log |
+| 48301370469 | 4b3c0f4 | ✅ | ✅ T2/T3/T4 pass on emulator; ❌ T1 Save below fold under IME (y=1140 > 914) | ✅ | `qa-emulator.zip`: emulator-test.log, logcat.txt, final-ui.xml, final-screen.png |
+
+Per-screen binding screenshots: NOT VERIFIED — `takeScreenshot` needs a
+surface conversion that deadlocks this binding mid-test (two cancelled
+runs). Evidence per journey is the assertions + final-screen.png +
+final-ui.xml + logcat, not per-screen PNGs.
