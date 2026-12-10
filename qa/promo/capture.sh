@@ -67,7 +67,7 @@ tap_text() {
 }
 
 swipe_up() {
-  adb shell input swipe 540 1600 540 800 300
+  adb shell input swipe 540 1700 540 900 600
   sleep 1
 }
 
@@ -98,8 +98,11 @@ tap_edit() {
 # (1080x2400), so the four destinations sit at fixed quarters of the bar.
 tap_nav() {
   echo "tap nav $1"
-  adb shell input tap "$1" 2330
-  sleep 2
+  # 2270, not 2330: at 2330 the tap lands in the system gesture strip below
+  # the app's own navigation bar and does nothing (run 48398389346: the
+  # litters/buyers/settings shots all came out as the herd again).
+  adb shell input tap "$1" 2270
+  sleep 3
 }
 
 shot() {
@@ -149,11 +152,18 @@ swipe_up
 shot 05_detail_scroll
 back
 
-# The calendar, from the herd's own toolbar. Back only on success: a failed
-# tap followed by Back would leave the app entirely and strand the rest.
-if tap_text "Calendar"; then
-  shot 06_calendar
-  back
+# The calendar, from the herd's own toolbar. Back only once the calendar is
+# actually on screen (its month arrows are the tell): a failed tap followed
+# by Back would leave the app entirely and strand the rest of the journey.
+if tap_text "Calendar" || adb shell input tap 891 202; then
+  sleep 2
+  dump
+  if [ -n "$(find_xy 'Next month')" ]; then
+    shot 06_calendar
+    back
+  else
+    echo "calendar did not open; continuing from here"
+  fi
 fi
 
 # The other three destinations, by their fixed quarters of the bottom bar.
@@ -171,6 +181,14 @@ adb shell input swipe 540 700 540 1800 300
 sleep 1
 tap_text_scrolling "About"
 shot 11_about
+back
+
+# The money page, for the finance clip: from Settings, the kennel in numbers.
+adb shell input swipe 540 700 540 1800 300
+sleep 1
+tap_text_scrolling "The kennel in numbers"
+shot 12_stats
+back
 
 adb shell am force-stop com.toufikben.ledger
 echo "capture done:"
