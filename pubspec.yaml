@@ -1,7 +1,7 @@
-name: salala
-description: "Salala — an offline-first health and lineage record for small-scale dog and cat breeders, with a transferable PDF pack for puppy buyers."
+name: companion
+description: "Companion - an offline-first health and lineage record for small-scale dog and cat breeders, with a transferable PDF pack for puppy buyers."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.4+9
 
 environment:
   sdk: ^3.13.4
@@ -50,6 +50,39 @@ dependencies:
   share_plus: ^13.3.1
   file_selector: ^1.1.0
 
+  # The container the pack travels in. A backup that carried only rows left every
+  # picture behind on the old phone, which is the one thing a restore cannot
+  # invent: the bytes are put in a ZIP beside `pack.json`, and the same reader
+  # still opens the plain JSON files earlier versions wrote.
+  archive: ^4.3.0
+
+  # The camera behind "Add photo". `image_picker` delegates to the Android camera
+  # app through an intent, so the app itself asks for no CAMERA permission and
+  # holds no camera code — the written file comes back as bytes.
+  image_picker: ^1.2.0
+
+  # The rating row in Settings. Android's own in-app review sheet, which is a
+  # Play Core dialog rather than a page of ours: it has no dismiss button of our
+  # own to get wrong, and on a phone without Play it reports itself unavailable
+  # and the row falls back to the store listing.
+  in_app_review: ^2.0.12
+  in_app_purchase: ^3.2.3
+
+  # The vet visit's "open in maps" handoff: the app stores the place as text
+  # and the phone's own maps app does the navigation, so no maps SDK, no API
+  # key and no location permission enter the app.
+  url_launcher: ^6.3.1
+
+  # The lock screen's fingerprint offer. The plugin's prompt is the phone's
+  # own, so the app never sees the fingerprint — only yes or no — and the PIN
+  # stays the way in for every phone without the sensor.
+  local_auth: ^2.3.0
+
+  # The QR code on the share page. Pure Dart — it draws a matrix, not an image
+  # file, so the page paints it with `CustomPainter` and nothing touches the
+  # camera or the gallery. Declared directly because the page imports it.
+  qr: ^3.0.2
+
   # Buyer pack (Stage 2). `pdf` writes the record a breeder hands to a buyer: a
   # fixed-layout document that survives a phone change, an app the buyer does
   # not have, and a printed piece of paper. It has no server side and no
@@ -59,7 +92,16 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Drives the real app on the CI emulator (exhaustive-qa workflow). Declared
+  # here rather than borrowed transitively because integration_test/ imports it.
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
+  # Only the tests use this. The platform interface is what `InAppPurchase`
+  # delegates to, so swapping its instance is the one way to drive the real
+  # `PlayPurchaseGateway` — the class that had no coverage and the defect that
+  # came with it.
+  in_app_purchase_platform_interface: ^1.4.1
   sqflite_common_ffi: ^2.3.0
 
 flutter:

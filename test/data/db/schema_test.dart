@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:salala/data/db/app_database.dart';
-import 'package:salala/data/db/schema.dart';
+import 'package:companion/data/db/app_database.dart';
+import 'package:companion/data/db/schema.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/test_db.dart';
@@ -331,6 +331,54 @@ void main() {
         }),
         throwsA(anything),
       );
+    });
+
+    test('version 4 gives an older install the visit location column', () async {
+      final db = await openTestDatabase();
+      addTearDown(db.close);
+
+      // A version-3 phone is this schema with `location` taken away, and a
+      // visit already on it — written the pre-v4 way, with no location key.
+      await db.execute('ALTER TABLE vet_visits DROP COLUMN location');
+      await db.insert('animals', <String, Object?>{
+        'id': 'a1',
+        'name': 'Zida',
+        'species': 'dog',
+        'created_at': 1,
+        'updated_at': 1,
+      });
+      await db.insert('vet_visits', <String, Object?>{
+        'id': 'v1',
+        'animal_id': 'a1',
+        'visit_date': 1,
+        'created_at': 1,
+        'updated_at': 1,
+      });
+
+      await AppDatabase.runMigrations(db, 3, 4);
+
+      final columns = await db.rawQuery('PRAGMA table_info(vet_visits)');
+      expect(
+        columns.any((column) => column['name'] == 'location'),
+        isTrue,
+      );
+      // The pre-upgrade visit gained the column as a null, not a lost row.
+      final upgraded = await db.query(
+        'vet_visits',
+        where: 'id = ?',
+        whereArgs: <Object?>['v1'],
+      );
+      expect(upgraded.single['location'], isNull);
+
+      await db.insert('vet_visits', <String, Object?>{
+        'id': 'v2',
+        'animal_id': 'a1',
+        'visit_date': 2,
+        'location': 'Main Avenue 12',
+        'created_at': 2,
+        'updated_at': 2,
+      });
+      expect(await _count(db, 'vet_visits'), 2);
     });
 
     test('an unregistered target version fails loudly', () async {

@@ -1,0 +1,286 @@
+name: Exhaustive QA (emulator + Chrome DevTools)
+
+# Button-by-button inspection on GitHub-hosted machines: the full widget suite
+# (logic per control), a real Android emulator driven by integration_test
+# (reachability + primary action + cross-feature chains, with screenshots),
+# and headless Chrome over the DevTools protocol (pure-logic tests on the
+# chrome platform + a CDP probe of the web build). Manual and weekly only:
+# the emulator job is the expensive one.
+#
+# Evidence lands on the rolling `qa-latest` release (one zip per job), the
+# same pattern flutter-ci.yml uses for APKs, because this account's Actions
+# artifact storage is capped and shared across repositories. The coverage
+# ledger is qa/00-coverage-ledger.md; its statuses are updated from the run
+# artifacts, never from memory.
+
+on:
+  # Push runs from this branch's own copy of the file. `workflow_dispatch`
+  # alone cannot be used until this workflow also lands on the default
+  # branch (GitHub reads dispatch workflows from there), so the revamp
+  # branch carries its own trigger; paths keep unrelated commits cheap.
+  push:
+    branches: [feat/android-revamp]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'qa/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/exhaustive-qa.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  widget-suite:
+    name: Widget suite + coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos integration_test test lib
+
+      - name: Test (machine-readable)
+        continue-on-error: true
+        run: |
+          mkdir -p qa-artifacts
+          flutter test -j 1 --dart-define=use_arabic=true --coverage \
+            --machine 2>&1 | tee qa-artifacts/widget-tests.jsonl
+          echo "exit=${PIPESTATUS[0]}" >> qa-artifacts/widget-exit.txt
+
+      - name: Publish evidence bundle
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts
+          zip -r qa-artifacts/qa-widgets.zip qa-artifacts coverage \
+            qa/00-coverage-ledger.md || true
+          gh release create qa-latest --prerelease --title "Exhaustive QA evidence" \
+            --notes "Rolling evidence from the Exhaustive QA workflow (widget suite, emulator journey, Chrome DevTools probe). One zip per job; --clobber keeps one copy of each." \
+            || true
+          gh release upload qa-latest qa-artifacts/qa-widgets.zip --clobber
+          echo "### Widget suite" >> "$GITHUB_STEP_SUMMARY"
+          echo "exit: $(cat qa-artifacts/widget-exit.txt 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Evidence: release qa-latest, asset qa-widgets.zip" >> "$GITHUB_STEP_SUMMARY"
+
+      # The Test step continues on error so its evidence always publishes;
+      # without this the job would report success over failing tests (it did,
+      # run 48343698531: five failures under a green job).
+      - name: Fail when tests failed
+        if: always()
+        run: |
+          code=$(sed -n 's/^exit=//p' qa-artifacts/widget-exit.txt 2>/dev/null || true)
+          if [ -n "$code" ] && [ "$code" != "0" ]; then
+            echo "widget tests exited $code" >&2
+            exit 1
+          fi
+
+  android-emulator:
+    name: Android emulator journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Enable KVM
+        # Run 48264552878: the emulator died at launch with "Software CPU
+        # emulation (-accel off) is not supported" — the runner has /dev/kvm
+        # but the user cannot open it until the udev rule makes it 0666.
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --sysname-match=kvm
+          ls -l /dev/kvm || true
+
+      - name: Emulator journey (integration_test)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-linux-hw-accel: false
+          # android-emulator-runner executes each line in its own `sh -c`:
+          # no line continuations, no PIPESTATUS, no loops, no state between
+          # lines (run 48266880156 split the old multi-line command apart and
+          # `flutter test` without `-d` refused the integration target).
+          script: |
+            mkdir -p qa-artifacts/screenshots
+            flutter devices
+            flutter test integration_test/exhaustive_qa_test.dart -d emulator-5554 --dart-define=use_arabic=true --timeout 5m -r expanded > qa-artifacts/emulator-test.log 2>&1; echo $? > qa-artifacts/emulator-exit.txt; tail -n 120 qa-artifacts/emulator-test.log
+            adb shell ls -R /sdcard/Android/data/com.toufikben.ledger > qa-artifacts/device-files.txt 2>&1 || true
+            adb shell tar -czf - /sdcard/Android/data/com.toufikben.ledger/files > qa-artifacts/app-files.tgz 2>/dev/null || true
+            adb shell find /sdcard/Android/data -type f -name "*.png" > qa-artifacts/device-pngs.txt 2>&1 || true
+            adb logcat -d > qa-artifacts/logcat.txt 2>&1 || true
+            adb shell uiautomator dump /sdcard/qa-final-ui.xml > /dev/null 2>&1 || true; adb pull /sdcard/qa-final-ui.xml qa-artifacts/final-ui.xml > /dev/null 2>&1 || true
+            adb exec-out screencap -p > qa-artifacts/screenshots/final-screen.png 2>/dev/null || true
+            exit "$(cat qa-artifacts/emulator-exit.txt)"
+
+      - name: Publish evidence bundle
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts
+          ls -laR qa-artifacts || true
+          zip -r qa-artifacts/qa-emulator.zip qa-artifacts \
+            qa/00-coverage-ledger.md || true
+          gh release create qa-latest --prerelease --title "Exhaustive QA evidence" \
+            --notes "Rolling evidence from the Exhaustive QA workflow (widget suite, emulator journey, Chrome DevTools probe). One zip per job; --clobber keeps one copy of each." \
+            || true
+          gh release upload qa-latest qa-artifacts/qa-emulator.zip --clobber
+          echo "### Android emulator journey" >> "$GITHUB_STEP_SUMMARY"
+          echo "exit: $(cat qa-artifacts/emulator-exit.txt 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
+          grep -h "QA_SCREENSHOT" qa-artifacts/emulator-test.log 2>/dev/null | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          echo "Evidence: release qa-latest, asset qa-emulator.zip" >> "$GITHUB_STEP_SUMMARY"
+
+  chrome-devtools:
+    name: Chrome DevTools (CDP + chrome-platform tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Pure-logic tests on the Chrome platform
+        # test/core files with no dart:io / File / ffi dependency: they compile
+        # for web and run in a real headless Chrome via the DevTools protocol.
+        # The rest of the suite needs the desktop runner (see the ledger).
+        run: |
+          mkdir -p qa-artifacts/chrome
+          flutter test --platform chrome \
+            test/core/weight_test.dart \
+            test/core/money_test.dart \
+            test/core/gestation_test.dart \
+            test/core/heat_cycle_test.dart \
+            test/core/date_utils_test.dart \
+            test/core/growth_axis_test.dart \
+            test/core/agenda_test.dart \
+            test/core/herd_filter_test.dart \
+            test/core/calendar_events_test.dart \
+            test/core/reminders_test.dart \
+            2>&1 | tee qa-artifacts/chrome/chrome-platform-tests.log
+          echo "${PIPESTATUS[0]}" > qa-artifacts/chrome/chrome-platform-exit.txt
+
+      - name: Build web
+        id: webbuild
+        continue-on-error: true
+        run: |
+          mkdir -p qa-artifacts/chrome
+          # The project ships no web/ scaffold ("not configured for the web"
+          # was run 48264552878's whole answer). Write the minimal index the
+          # builder needs so the log names the real blockers — dart:io in the
+          # file services — instead of the missing scaffold.
+          mkdir -p web
+          cat > web/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Companion</title>
+          </head>
+          <body>
+            <script src="flutter_bootstrap.js" async></script>
+          </body>
+          </html>
+          HTML
+          flutter build web --dart-define=use_arabic=true \
+            2>&1 | tee qa-artifacts/chrome/web-build.log
+          echo "outcome=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: CDP probe of the web build
+        if: steps.webbuild.outputs.outcome == '0'
+        continue-on-error: true
+        run: |
+          python3 -m http.server 8931 -d build/web >/dev/null 2>&1 &
+          sleep 2
+          node qa/chrome_devtools_probe.mjs \
+            --url http://127.0.0.1:8931/ \
+            --out qa-artifacts/chrome \
+            2>&1 | tee qa-artifacts/chrome/probe.log
+
+      - name: Publish evidence bundle
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts
+          zip -r qa-artifacts/qa-chrome.zip qa-artifacts \
+            qa/00-coverage-ledger.md qa/chrome_devtools_probe.mjs || true
+          gh release create qa-latest --prerelease --title "Exhaustive QA evidence" \
+            --notes "Rolling evidence from the Exhaustive QA workflow (widget suite, emulator journey, Chrome DevTools probe). One zip per job; --clobber keeps one copy of each." \
+            || true
+          gh release upload qa-latest qa-artifacts/qa-chrome.zip --clobber
+          echo "### Chrome DevTools" >> "$GITHUB_STEP_SUMMARY"
+          echo "chrome-platform tests exit: $(cat qa-artifacts/chrome/chrome-platform-exit.txt 2>/dev/null || echo unknown)" >> "$GITHUB_STEP_SUMMARY"
+          echo "web build exit: ${{ steps.webbuild.outputs.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Evidence: release qa-latest, asset qa-chrome.zip (chrome-report.json, chrome.png)" >> "$GITHUB_STEP_SUMMARY"

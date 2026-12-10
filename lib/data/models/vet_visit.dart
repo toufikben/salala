@@ -9,6 +9,7 @@ class VetVisit extends Equatable {
     required this.updatedAt,
     this.clinicName,
     this.vetName,
+    this.location,
     this.reason,
     this.outcome,
     this.cost,
@@ -21,6 +22,10 @@ class VetVisit extends Equatable {
   final int visitDate;
   final String? clinicName;
   final String? vetName;
+
+  /// Where the visit happened, as the breeder typed it. Text, not coordinates:
+  /// the maps handoff leaves the app, so nothing here asks for location.
+  final String? location;
   final String? reason;
   final String? outcome;
   final double? cost;
@@ -34,6 +39,8 @@ class VetVisit extends Equatable {
     int? visitDate,
     String? clinicName,
     String? vetName,
+    String? location,
+    bool clearLocation = false,
     String? reason,
     String? outcome,
     double? cost,
@@ -48,6 +55,7 @@ class VetVisit extends Equatable {
       visitDate: visitDate ?? this.visitDate,
       clinicName: clinicName ?? this.clinicName,
       vetName: vetName ?? this.vetName,
+      location: clearLocation ? null : (location ?? this.location),
       reason: reason ?? this.reason,
       outcome: outcome ?? this.outcome,
       cost: clearCost ? null : (cost ?? this.cost),
@@ -65,6 +73,9 @@ class VetVisit extends Equatable {
       visitDate: map['visit_date']! as int,
       clinicName: map['clinic_name'] as String?,
       vetName: map['vet_name'] as String?,
+      // A pack written before v4 has no such key; the cast of a missing key is
+      // null, which is the same answer as an empty column.
+      location: map['location'] as String?,
       reason: map['reason'] as String?,
       outcome: map['outcome'] as String?,
       cost: (map['cost'] as num?)?.toDouble(),
@@ -82,6 +93,7 @@ class VetVisit extends Equatable {
       'visit_date': visitDate,
       'clinic_name': clinicName,
       'vet_name': vetName,
+      'location': location,
       'reason': reason,
       'outcome': outcome,
       'cost': cost,
@@ -99,6 +111,7 @@ class VetVisit extends Equatable {
     visitDate,
     clinicName,
     vetName,
+    location,
     reason,
     outcome,
     cost,

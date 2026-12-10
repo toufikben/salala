@@ -1,4 +1,4 @@
-// Database schema v2 for Salala (breeder health + lineage records).
+// Database schema v2 for Companion (breeder health + lineage records).
 //
 // Design notes (see ARCHITECTURE.md):
 // - Single breeder per device: no `owners` table (the consumer-app idea from the
@@ -12,8 +12,11 @@
 // - Version 3 adds `photos`. It is the one table whose row is a pointer rather
 //   than a value, which is why it is listed in [fileBackedTables] and not in
 //   [dataTables] below.
+// - Version 4 adds `vet_visits.location`: where the visit happened, as text a
+//   breeder typed — the maps handoff is an external app, so no coordinates are
+//   stored and no location permission is asked for.
 
-const int schemaVersion = 3;
+const int schemaVersion = 4;
 
 /// The `symptoms` table is named here rather than written inline because version
 /// 2 has to create exactly this shape for the installs it upgrades; a copy that
@@ -163,6 +166,7 @@ const List<String> createStatements = <String>[
     visit_date INTEGER NOT NULL,
     clinic_name TEXT,
     vet_name TEXT,
+    location TEXT,
     reason TEXT,
     outcome TEXT,
     cost REAL,
@@ -175,13 +179,13 @@ const List<String> createStatements = <String>[
   ''',
   createSymptomsTable,
   createPhotosTable,
-  // `contract_file_path` is a path, and paths are the one kind of value a pack
-  // cannot promise to make good on (see [fileBackedTables] and the note on
-  // `animals.photo_path` above). Nothing writes it today, so a placement
-  // exports null and the dormant column costs nothing. The day a screen can
-  // attach a contract, that column stops being a value and joins the pictures:
-  // excluded from the pack, and named out loud in the delete warning that
-  // destroys it (D43) — not left to point at a file on the phone it came from.
+  // `contract_file_path` is a bare file name inside this app's folder, and like
+  // `animals.photo_path` above it is the one kind of value a pack cannot promise
+  // to make good on: a name that arrives on a second phone names a file that
+  // phone does not hold. So the export blanks the column (`_pathsNotWorthCarrying`
+  // in `data_pack.dart`) and the handover keeps its price, buyer and date while
+  // saying plainly that the document did not travel. A contract's bytes are
+  // deleted with the animal, and the delete warning names them.
   '''
   CREATE TABLE buyers (
     id TEXT PRIMARY KEY,

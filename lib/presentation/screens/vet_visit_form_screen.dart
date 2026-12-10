@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/text_input.dart';
 import '../../core/utils/money.dart';
 import '../../data/models/vet_visit.dart';
 import '../providers/record_providers.dart';
@@ -32,6 +33,7 @@ class _VetVisitFormScreenState extends ConsumerState<VetVisitFormScreen> {
 
   late final TextEditingController _clinic;
   late final TextEditingController _vet;
+  late final TextEditingController _location;
   late final TextEditingController _reason;
   late final TextEditingController _outcome;
   late final TextEditingController _cost;
@@ -48,6 +50,7 @@ class _VetVisitFormScreenState extends ConsumerState<VetVisitFormScreen> {
     super.initState();
     _clinic = TextEditingController();
     _vet = TextEditingController();
+    _location = TextEditingController();
     _reason = TextEditingController();
     _outcome = TextEditingController();
     _cost = TextEditingController();
@@ -63,6 +66,7 @@ class _VetVisitFormScreenState extends ConsumerState<VetVisitFormScreen> {
     _existing = visit;
     _clinic.text = visit.clinicName ?? '';
     _vet.text = visit.vetName ?? '';
+    _location.text = visit.location ?? '';
     _reason.text = visit.reason ?? '';
     _outcome.text = visit.outcome ?? '';
     _cost.text = visit.cost == null ? '' : formatPrice(visit.cost!);
@@ -75,6 +79,7 @@ class _VetVisitFormScreenState extends ConsumerState<VetVisitFormScreen> {
   void dispose() {
     _clinic.dispose();
     _vet.dispose();
+    _location.dispose();
     _reason.dispose();
     _outcome.dispose();
     _cost.dispose();
@@ -133,14 +138,16 @@ class _VetVisitFormScreenState extends ConsumerState<VetVisitFormScreen> {
         ref,
         base.copyWith(
           animalId: widget.animalId,
-          clinicName: _clinic.text.trim(),
-          vetName: _vet.text.trim(),
-          reason: _reason.text.trim(),
-          outcome: _outcome.text.trim(),
+          clinicName: blankToNull(_clinic.text),
+          vetName: blankToNull(_vet.text),
+          location: blankToNull(_location.text),
+          clearLocation: blankToNull(_location.text) == null,
+          reason: blankToNull(_reason.text),
+          outcome: blankToNull(_outcome.text),
           cost: _parsedCost,
           clearCost: _parsedCost == null,
-          currency: _currency.text.trim().toUpperCase(),
-          notes: _notes.text.trim(),
+          currency: blankToNull(_currency.text)?.toUpperCase(),
+          notes: blankToNull(_notes.text),
           visitDate: _visitDate,
         ),
       );
@@ -221,6 +228,9 @@ class _VetVisitFormScreenState extends ConsumerState<VetVisitFormScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Form(
               key: _formKey,
+              // Re-validation on the first keystroke, not only on Save: measured
+              // on the phone as a refusal line that outlived the text that fixed it.
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               child: SingleChildScrollView(
                 // Clear of the system navigation bar, which used to clip the Save pill.
                 padding: EdgeInsets.fromLTRB(
@@ -263,6 +273,15 @@ class _VetVisitFormScreenState extends ConsumerState<VetVisitFormScreen> {
                       textCapitalization: TextCapitalization.words,
                       decoration: InputDecoration(
                         labelText: l10n.vaccinationVet,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _location,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        labelText: l10n.visitLocation,
+                        prefixIcon: const Icon(Icons.place_outlined),
                       ),
                     ),
                     const SizedBox(height: 12),
