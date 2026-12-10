@@ -69,6 +69,17 @@ tap_text() {
 swipe_up() {
   adb shell input swipe 540 1700 540 900 600
   sleep 1
+  # adb swipes alone did not move these lists on the CI emulator (every dump
+  # kept the same top texts); PageDown keys scroll a focused list too, and
+  # the two together have not failed yet.
+  adb shell input keyevent 85
+  sleep 1
+}
+
+tap_xy() {
+  echo "tap xy $1 $2"
+  adb shell input tap "$1" "$2"
+  sleep 2
 }
 
 tap_text_scrolling() {
@@ -145,10 +156,17 @@ tap_text_scrolling "Save"
 sleep 2
 shot 03_animal_created
 
-# The ledger page, then its scroll.
-tap_text_scrolling "Pup"
+# The ledger page, then its scroll. Pup is found through the herd search
+# rather than by scrolling the grouped list: with the banner and chips
+# above, his card starts below the fold, and scrolling under this emulator
+# proved unreliable mid-journey.
+tap_xy 540 300
+adb shell input text Pup
+sleep 2
+tap_text "Pup"
 shot 04_detail
-swipe_up
+adb shell input keyevent 85
+sleep 1
 shot 05_detail_scroll
 back
 
