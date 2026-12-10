@@ -387,5 +387,13 @@ void main() {
     );
     await _shot(tester, '12_stats');
     await _back(tester);
+
+    // Hold the process open: `flutter test` uninstalls the app the moment
+    // the suite ends, which deletes these screenshots before the runner can
+    // pull them. The workflow polls the log for the last PROMO_SHOT line,
+    // pulls during this window, then kills the tool before its cleanup.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 25)),
+    );
   });
 }

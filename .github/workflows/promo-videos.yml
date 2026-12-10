@@ -73,11 +73,13 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-linux-hw-accel: false
+          # flutter test uninstalls the app when the suite ends, deleting the
+          # screenshots with it — so pull WHILE the test holds its final
+          # window open (it sleeps 25s after the last shot), then kill the
+          # tool before its cleanup can run. The step passes iff the last
+          # shot actually landed on the runner.
           script: |
-            flutter test integration_test/promo_capture_test.dart -d emulator-5554 --dart-define=use_arabic=true --timeout 5m > promo-test.log 2>&1; echo $? > promo-exit.txt; tail -n 80 promo-test.log
-            adb pull /storage/emulated/0/Android/data/com.toufikben.ledger/files/promo_shots promo-shots || true
-            ls -la promo-shots/promo_shots || true
-            exit "$(cat promo-exit.txt)"
+            flutter test integration_test/promo_capture_test.dart -d emulator-5554 --dart-define=use_arabic=true > promo-test.log 2>&1 & for i in $(seq 1 100); do grep -q "PROMO_SHOT 12_stats" promo-test.log && break; sleep 3; done; tail -n 30 promo-test.log; mkdir -p promo-shots; adb pull /storage/emulated/0/Android/data/com.toufikben.ledger/files/promo_shots promo-shots || true; ls -la promo-shots/promo_shots || true; pkill -9 dart || true; test -f promo-shots/promo_shots/12_stats.png
 
       - name: Render clips
         if: always()
