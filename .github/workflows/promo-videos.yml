@@ -75,7 +75,7 @@ jobs:
           disable-linux-hw-accel: false
           script: |
             flutter test integration_test/promo_capture_test.dart -d emulator-5554 --dart-define=use_arabic=true --timeout 5m > promo-test.log 2>&1; echo $? > promo-exit.txt; tail -n 80 promo-test.log
-            adb pull /sdcard/Android/data/com.toufikben.ledger/files/promo_shots promo-shots || true
+            adb pull /storage/emulated/0/Android/data/com.toufikben.ledger/files/promo_shots promo-shots || true
             ls -la promo-shots/promo_shots || true
             exit "$(cat promo-exit.txt)"
 
