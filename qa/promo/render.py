@@ -107,6 +107,34 @@ def card_frame(big: str, small: str) -> Image.Image:
     return img
 
 
+def pan_frames(shot: Path, title: str, subtitle: str):
+    """A slow sideways drift across the shot, as if read left to right."""
+    base = framed(shot, title, subtitle)
+    scaled = base.resize((int(W * 1.15), int(H * 1.15)))
+    frames = []
+    travel = scaled.width - W
+    for step in range(HOLD):
+        left = int(travel * step / max(1, HOLD - 1))
+        top = (scaled.height - H) // 2
+        frames.append(scaled.crop((left, top, left + W, top + H)))
+    return frames
+
+
+def zoompulse_frames(shot: Path, title: str, subtitle: str):
+    """Scale breathes in and back out over the hold — a pulse, not a push."""
+    import math
+
+    base = framed(shot, title, subtitle)
+    frames = []
+    for step in range(HOLD):
+        scale = 1.0 + 0.12 * math.sin(math.pi * step / max(1, HOLD - 1))
+        scaled = base.resize((int(W * scale), int(H * scale)))
+        left = (scaled.width - W) // 2
+        top = (scaled.height - H) // 2
+        frames.append(scaled.crop((left, top, left + W, top + H)))
+    return frames
+
+
 def item_frames(item, style):
     kind = item[0]
     if kind == "card":
@@ -117,6 +145,12 @@ def item_frames(item, style):
         return None
     if style == "kenburns":
         return kenburns_frames(shot, title, subtitle)
+    if style == "pan":
+        return pan_frames(shot, title, subtitle)
+    if style == "zoompulse":
+        return zoompulse_frames(shot, title, subtitle)
+    if style == "fastcuts":
+        return [framed(shot, title, subtitle)] * 21
     return [framed(shot, title, subtitle)] * HOLD
 
 
@@ -193,6 +227,59 @@ CLIPS = [
             ("shot", "12_stats.png", "The kennel, in numbers", "What you sold, what care cost"),
             ("shot", "09_settings.png", "One report a year", "Income and costs, per currency"),
             ("shot", "11_about.png", "Companion Pro", "Reports breeders hand over"),
+        ],
+    },
+    {
+        "name": "companion-night",
+        "style": "storycards",
+        "items": [
+            ("card", "2:47 AM. The whelping box stirs.", ""),
+            ("shot", "07_litters.png", "Every mating, dated", ""),
+            ("card", "Companion was awake.", "The window was already counted."),
+            ("shot", "06_calendar.png", "The due month, at a glance", ""),
+            ("shot", "04_detail.png", "Then the record begins", "Every puppy, weighed and named"),
+        ],
+    },
+    {
+        "name": "companion-showday",
+        "style": "fastcuts",
+        "items": [
+            ("shot", "04_detail.png", "Show-ready papers", ""),
+            ("shot", "12_stats.png", "The numbers behind the kennel", ""),
+            ("shot", "03_animal_created.png", "The herd, tidy", ""),
+            ("shot", "10_share_qr.png", "Share the app", ""),
+            ("shot", "09_settings.png", "Everything in Settings", ""),
+            ("shot", "11_about.png", "Companion", ""),
+        ],
+    },
+    {
+        "name": "companion-accountant",
+        "style": "storycards",
+        "items": [
+            ("card", "Tax season.", ""),
+            ("shot", "12_stats.png", "What the year brought in", ""),
+            ("card", "Per currency. Never summed across.", ""),
+            ("shot", "09_settings.png", "One report, by hand", ""),
+            ("card", "Companion Pro", "The yearly finance report."),
+        ],
+    },
+    {
+        "name": "companion-firstlitter",
+        "style": "pan",
+        "items": [
+            ("shot", "07_litters.png", "A litter, recorded", "Mating to weaning"),
+            ("shot", "04_detail.png", "Known from day one", "Health, weights, visits"),
+            ("shot", "03_animal_created.png", "One of the herd", "Named, chipped, recorded"),
+            ("shot", "10_share_qr.png", "Share Companion", "Tell another breeder"),
+        ],
+    },
+    {
+        "name": "companion-offline",
+        "style": "zoompulse",
+        "items": [
+            ("shot", "03_animal_created.png", "No signal in the shed", "It never needed one"),
+            ("shot", "06_calendar.png", "Due dates, kept", "Reminders scheduled on this phone"),
+            ("shot", "09_settings.png", "Backups, in your hands", "One ZIP, carried by you"),
         ],
     },
 ]
