@@ -76,10 +76,13 @@ jobs:
           # flutter test uninstalls the app when the suite ends, deleting the
           # screenshots with it — so pull WHILE the test holds its final
           # window open (it sleeps 25s after the last shot), then kill the
-          # tool before its cleanup can run. The step passes iff the last
-          # shot actually landed on the runner.
+          # tool before its cleanup can run. Readiness is the device file
+          # count, not the test log: flutter's output is block-buffered to a
+          # file, so grepping it matched only as the process was already
+          # exiting (run 48490353156 pulled 3 of 12 shots). The step passes
+          # iff the last shot actually landed on the runner.
           script: |
-            flutter test integration_test/promo_capture_test.dart -d emulator-5554 --dart-define=use_arabic=true > promo-test.log 2>&1 & for i in $(seq 1 100); do grep -q "PROMO_SHOT 12_stats" promo-test.log && break; sleep 3; done; tail -n 30 promo-test.log; mkdir -p promo-shots; adb pull /storage/emulated/0/Android/data/com.toufikben.ledger/files/promo_shots promo-shots || true; ls -la promo-shots/promo_shots || true; pkill -9 dart || true; test -f promo-shots/promo_shots/12_stats.png
+            flutter test integration_test/promo_capture_test.dart -d emulator-5554 --dart-define=use_arabic=true > promo-test.log 2>&1 & for i in $(seq 1 240); do n=$(adb shell ls /storage/emulated/0/Android/data/com.toufikben.ledger/files/promo_shots 2>/dev/null | grep -c png || true); if [ "${n:-0}" -ge 12 ]; then break; fi; sleep 3; done; tail -n 30 promo-test.log; mkdir -p promo-shots; adb pull /storage/emulated/0/Android/data/com.toufikben.ledger/files/promo_shots promo-shots || true; ls -la promo-shots/promo_shots || true; pkill -9 dart || true; test -f promo-shots/promo_shots/12_stats.png
 
       - name: Render clips
         if: always()
