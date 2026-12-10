@@ -1,10 +1,11 @@
 name: Promo videos (GitHub-rendered)
 
-# Promo clips rendered entirely on the runner: the emulator photographs the
-# real app walking its own functions (qa/promo/capture.sh), then ffmpeg on
-# the same runner assembles one vertical clip per function area. Nothing is
-# rendered on a developer machine. Output lands on the rolling `promo-latest`
-# release next to the raw screenshots, so a clip can be re-cut by hand.
+# Promo clips rendered entirely on the runner: an integration test walks the
+# real app through its own functions and photographs each screen
+# (integration_test/promo_capture_test.dart), then ffmpeg on the same runner
+# assembles one vertical clip per function area. Nothing is rendered on a
+# developer machine. Output lands on the rolling `promo-latest` release next
+# to the raw screenshots, so a clip can be re-cut by hand.
 #
 # Push-triggered on this branch for the same reason exhaustive-qa is: a
 # workflow_dispatch file is only read from the default branch, and this
@@ -15,6 +16,7 @@ on:
     branches: [feat/android-revamp]
     paths:
       - 'qa/promo/**'
+      - 'integration_test/promo_capture_test.dart'
       - '.github/workflows/promo-videos.yml'
   workflow_dispatch:
 
@@ -58,9 +60,11 @@ jobs:
           sudo udevadm trigger --sysname-match=kvm
           ls -l /dev/kvm || true
 
-      - name: Build debug APK
-        run: flutter build apk --debug --dart-define=use_arabic=true --dart-define=SALALA_BUILD_TAG=promo
-
+      # The capture drive is a Flutter integration test (finder taps, the
+      # harness the exhaustive journey proves), not adb taps: four adb-driven
+      # attempts were undone by dialog timing, a frozen launcher and swipes
+      # that never scrolled. The test writes its screenshots into the app's
+      # external files directory; the script pulls them out below.
       - name: Capture screens on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -70,15 +74,17 @@ jobs:
           profile: pixel_6
           disable-linux-hw-accel: false
           script: |
-            adb install -r build/app/outputs/flutter-apk/app-debug.apk
-            bash qa/promo/capture.sh
+            flutter test integration_test/promo_capture_test.dart -d emulator-5554 --dart-define=use_arabic=true --timeout 5m > promo-test.log 2>&1; echo $? > promo-exit.txt; tail -n 80 promo-test.log
+            adb pull /sdcard/Android/data/com.toufikben.ledger/files/promo_shots promo-shots || true
+            ls -la promo-shots/promo_shots || true
+            exit "$(cat promo-exit.txt)"
 
       - name: Render clips
         if: always()
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip3 install --quiet pillow
-          python3 qa/promo/render.py promo-shots promo-out
+          python3 qa/promo/render.py promo-shots/promo_shots promo-out
           ls -lh promo-out/
 
       - name: Publish clips and screenshots
